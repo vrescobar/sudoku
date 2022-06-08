@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sudoku/home.dart';
+import 'package:sudoku/sudoku_page.dart';
 
 void main() {
   runApp(const MyApp());
