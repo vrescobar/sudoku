@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:sudoku/sudoku_page.dart';
+import 'package:sudoku/sudoku_state.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => SudokuState()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -24,6 +33,7 @@ class DifficultyPage extends StatelessWidget {
   const DifficultyPage({Key? key}) : super(key: key);
 
   start(context, int num) {
+    Provider.of<SudokuState>(context, listen: false).reinitialize();
     return () => Navigator.push(context,
         MaterialPageRoute(builder: (context) => SudokuPage(difficulty: 0)));
   }

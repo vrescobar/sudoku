@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:sudoku/sudoku_cell.dart';
 
-class Sudoku extends StatefulWidget {
+class Sudoku extends StatelessWidget {
   const Sudoku({Key? key}) : super(key: key);
 
-  @override
-  State<Sudoku> createState() => _SudokuState();
-}
-
-class _SudokuState extends State<Sudoku> {
-  BorderSide defaultBorder = const BorderSide(
+  final BorderSide defaultBorder = const BorderSide(
       width: 0.2, style: BorderStyle.solid, color: Colors.black45);
-  BorderSide strongBorder = const BorderSide(width: 1.0, color: Colors.black);
+  final BorderSide strongBorder =
+      const BorderSide(width: 1.0, color: Colors.black);
 
   @override
   Widget build(BuildContext context) {
@@ -24,34 +20,35 @@ class _SudokuState extends State<Sudoku> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          for (var x = 1; x < 10; x++) ...[
+          for (var x = 0; x < 9; x++) ...[
             Center(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  for (var y = 1; y < 10; y++) ...[
+                  for (var y = 0; y < 9; y++) ...[
                     (() {
                       BorderSide? top;
                       BorderSide? left;
                       BorderSide? bottom;
                       BorderSide? right;
 
-                      if (x == 1 || x == 4 || x == 7) {
+                      if (x % 3 == 0) {
                         top = strongBorder;
                       }
-                      if (y == 1 || y == 4 || y == 7) {
+                      if (y % 3 == 0) {
                         left = strongBorder;
                       }
-                      if (y == 9) {
+                      if (y == 8) {
                         right = strongBorder;
                       }
-                      if (x == 9) {
+                      if (x == 8) {
                         bottom = strongBorder;
                       }
 
                       return SudokuCell(
-                        num: x,
+                        x: x,
+                        y: y,
                         boxBorder: Border(
                           top: top ?? defaultBorder,
                           bottom: bottom ?? defaultBorder,
