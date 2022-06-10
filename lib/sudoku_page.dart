@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'package:sudoku/sudoku.dart';
 import 'package:sudoku/sudoku_state.dart';
 
@@ -17,7 +18,8 @@ class SudokuPage extends StatefulWidget {
 
 class _SudokuPageState extends State<SudokuPage> {
   final duration = const Duration(seconds: 1);
-  bool isPaused = true;
+  bool isPaused = false;
+  bool blurrGame = false;
   int secondsPassed = 0;
   Timer? timer;
   int seconds = 0;
@@ -43,6 +45,75 @@ class _SudokuPageState extends State<SudokuPage> {
     }
   }
 
+  Future<bool> _onWillPop() async {
+    setState(() {
+      blurrGame = true;
+      isPaused = true;
+    });
+    return (await showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Are you sure?'),
+            content: const Text(
+              "Are you sure you want to exit the game?",
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop(false);
+                  setState(() {
+                    blurrGame = false;
+                  });
+                },
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop(true);
+                },
+                child: const Text('Exit'),
+              ),
+            ],
+          ),
+        ).whenComplete(() {
+          setState(() {
+            blurrGame = false;
+            isPaused = false;
+          });
+        })) ??
+        false;
+  }
+
+  Future<bool> alertPausedGame(SudokuState sudoku) async {
+    setState(() {
+      blurrGame = true;
+      isPaused = true;
+    });
+    return (await showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Center(child: Text("Game Paused")),
+            actions: <Widget>[
+              Center(
+                child: IconButton(
+                  iconSize: 35,
+                  onPressed: () {
+                    Navigator.of(context).pop(false);
+                  },
+                  icon: const Icon(Icons.play_arrow),
+                ),
+              ),
+            ],
+          ),
+        ).whenComplete(() {
+          setState(() {
+            blurrGame = false;
+            isPaused = false;
+          });
+        })) ??
+        false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final String difficulty = widget.difficulty == 0
@@ -60,74 +131,63 @@ class _SudokuPageState extends State<SudokuPage> {
           sudoku.paused = true;
         }
         setState(() {
-          isPaused = sudoku.paused;
+          alertPausedGame(sudoku);
         });
       },
       icon: Icon(
         sudoku.paused ? Icons.play_arrow : Icons.pause,
       ),
     );
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('$difficulty difficulty'),
-            Row(
-              children: [
-                pauseButton,
-                Text([hours, minutes, seconds]
-                    .map((e) => e.toString().padLeft(2, '0'))
-                    .join(':')),
-              ],
-            ),
-          ],
+    return WillPopScope(
+      onWillPop: _onWillPop,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('$difficulty difficulty'),
+              Row(
+                children: [
+                  pauseButton,
+                  Text([hours, minutes, seconds]
+                      .map((e) => e.toString().padLeft(2, '0'))
+                      .join(':')),
+                ],
+              ),
+            ],
+          ),
+        ),
+        body: Center(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const Center(child: Sudoku()),
+              if (blurrGame) OverlayBlurred(child: Container()),
+            ],
+          ),
         ),
       ),
-      body: Center(
-        child: Stack(fit: StackFit.expand, children: [
-          const Center(child: Sudoku()),
-          if (sudoku.paused)
-            ClipRRect(
-              // Clip it cleanly.
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                child: Container(
-                  color: Colors.grey.withOpacity(0.1),
-                  alignment: Alignment.center,
-                  child: Center(
-                    child: Card(
-                      elevation: 4.0,
-                      child: Expanded(
-                        child: SizedBox(
-                          width: MediaQuery.of(context).size.width * .35,
-                          height: MediaQuery.of(context).size.height * .25,
-                          child: Container(
-                            color: Colors.white,
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text("Game Paused",
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .headline4),
-                                    pauseButton,
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ]),
+    );
+  }
+}
+
+class OverlayBlurred extends StatelessWidget {
+  final Widget child;
+
+  const OverlayBlurred({
+    Key? key,
+    required this.child,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+            color: Colors.grey.withOpacity(0.1),
+            alignment: Alignment.center,
+            child: child),
       ),
     );
   }

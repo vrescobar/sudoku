@@ -24,8 +24,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         primarySwatch: Colors.blue,
       ),
-      // home: const DifficultyPage(),
-      home: SudokuPage(difficulty: 0),
+      home: const DifficultyPage(),
     );
   }
 }
