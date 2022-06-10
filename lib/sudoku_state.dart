@@ -23,7 +23,7 @@ class CellState {
   }
 }
 
-enum SudokuInnerState { started, paused, over }
+enum SudokuInnerState { started, paused, win }
 
 class SudokuState with ChangeNotifier {
   late List<List<CellState>> values;
@@ -33,13 +33,7 @@ class SudokuState with ChangeNotifier {
     reinitialize();
   }
 
-  set gameOver(bool isOver) {
-    innerState = SudokuInnerState.over;
-    notifyListeners();
-  }
-
-  bool get gameOver => innerState == SudokuInnerState.paused;
-
+  bool get gameOver => isComplete && innerState == SudokuInnerState.win;
   bool get paused => innerState == SudokuInnerState.paused;
 
   set paused(bool isPaused) {
@@ -57,7 +51,6 @@ class SudokuState with ChangeNotifier {
   }
 
   removeGuess(x, y) {
-    //TODO: do not apply to given values
     if (innerState == SudokuInnerState.started &&
         values[x][y].css != DisplayedState.given) {
       values[x][y].css = DisplayedState.empty;
@@ -66,18 +59,44 @@ class SudokuState with ChangeNotifier {
     }
   }
 
+  bool get isComplete {
+    return values.fold(
+        true,
+        (bool colPrevValue, rows) =>
+            colPrevValue &&
+            rows.fold(
+                true,
+                (bool rowPrevValue, element) =>
+                    rowPrevValue && element.css != DisplayedState.empty));
+  }
+
+  void _updateComplete() {
+    bool won = values.fold(
+        true,
+        (bool colPrevValue, rows) =>
+            colPrevValue &&
+            rows.fold(
+                true,
+                (bool rowPrevValue, element) =>
+                    rowPrevValue &&
+                    (element.guess == element.num ||
+                        element.css == DisplayedState.given)));
+    if (won) {
+      innerState = SudokuInnerState.win;
+    }
+  }
+
   guessValue(int value, x, y) {
-    //TODO: do not apply to given values
     if (innerState == SudokuInnerState.started &&
         values[x][y].css != DisplayedState.given) {
       values[x][y].addGuess(value);
+      _updateComplete();
       notifyListeners();
     }
   }
 
   reinitialize() {
     innerState = SudokuInnerState.started;
-
     values = [];
     for (int x = 0; x < 9; x++) {
       values.add(<CellState>[]);

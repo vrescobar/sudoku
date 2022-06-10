@@ -138,6 +138,12 @@ class _SudokuPageState extends State<SudokuPage> {
         sudoku.paused ? Icons.play_arrow : Icons.pause,
       ),
     );
+    bool gameOver = sudoku.gameOver;
+    if (gameOver) {
+      setState(() {
+        isPaused = true;
+      });
+    }
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
@@ -145,10 +151,16 @@ class _SudokuPageState extends State<SudokuPage> {
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('$difficulty difficulty'),
+              if (gameOver)
+                Text(
+                  'Congratulations you won!',
+                  style: TextStyle(color: Colors.green.shade700),
+                )
+              else
+                Text('$difficulty difficulty'),
               Row(
                 children: [
-                  pauseButton,
+                  if (!gameOver) pauseButton,
                   Text([hours, minutes, seconds]
                       .map((e) => e.toString().padLeft(2, '0'))
                       .join(':')),
