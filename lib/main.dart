@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sudoku/recognizer_page.dart';
 import 'package:sudoku/sudoku_page.dart';
 import 'package:sudoku/sudoku_state.dart';
 
@@ -24,7 +25,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         primarySwatch: Colors.blue,
       ),
-      home: const DifficultyPage(),
+      home: const RecognizerPage(), // const DifficultyPage(),
     );
   }
 }
