@@ -119,15 +119,14 @@ class _RecognizerPageState extends State<RecognizerPage> {
                     });
                   },
                   onPanEnd: (details) async {
-                    var predictions =
-                        await recognizer.processCanvasPoints(points);
+                    var predictions = await recognizer.recognize(points);
                     setState(() {
                       _buildBarChartInfo(recognitions: predictions);
                     });
                   },
                   child: ClipRect(
                     child: CustomPaint(
-                      size: const Size(kCanvasSize, kCanvasSize),
+                      size: Size(Constants.canvasSize, Constants.canvasSize),
                       painter: DrawingPainter(
                         offsetPoints: points,
                       ),

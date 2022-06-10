@@ -1,29 +1,33 @@
 import 'package:flutter/material.dart';
 
-const int kModelInputSize = 28;
-final kBackgroundPaint = Paint()..color = kBrushBlack;
-const double kCanvasInnerOffset = 40.0;
-const double kCanvasSize = 200.0;
-const double kStrokeWidth = 12.0;
-const Color kBlackBrushColor = Colors.black;
-const bool kIsAntiAlias = true;
-const Color kBrushBlack = Colors.black;
-const Color kBrushWhite = Colors.white;
+const bool _kIsAntiAlias = true;
+
+class Constants {
+  static Color brushBlack = Colors.black;
+  static Color brushWhite = Colors.white;
+  static double canvasSize = 200.0;
+  static double borderSize = 2;
+
+  static double imageSize = 200.0;
+  static int mnistImageSize = 28;
+
+  static double strokeWidth = 12.0;
+}
 
 final Paint kDrawingPaint = Paint()
   ..strokeCap = StrokeCap.square
-  ..isAntiAlias = kIsAntiAlias
-  ..color = kBrushBlack
-  ..strokeWidth = kStrokeWidth;
+  ..isAntiAlias = _kIsAntiAlias
+  ..color = Constants.brushBlack
+  ..strokeWidth = Constants.strokeWidth;
 
 final Paint kWhitePaint = Paint()
   ..strokeCap = StrokeCap.square
-  ..isAntiAlias = kIsAntiAlias
-  ..color = kBrushWhite
-  ..strokeWidth = kStrokeWidth;
+  ..isAntiAlias = _kIsAntiAlias
+  ..color = Constants.brushWhite
+  ..strokeWidth = Constants.strokeWidth;
 
 final Paint drawingPaint = Paint()
   ..strokeCap = StrokeCap.square
-  ..isAntiAlias = kIsAntiAlias
-  ..color = kBlackBrushColor
-  ..strokeWidth = kStrokeWidth;
+  ..isAntiAlias = _kIsAntiAlias
+  ..color = Constants.brushBlack
+  ..strokeWidth = Constants.strokeWidth;
