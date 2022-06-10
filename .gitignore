@@ -45,3 +45,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Training files
+training/.ipynb_checkpoints/mnist training-checkpoint.ipynb
+training/models/converted_mnist_model.tflite
+training/models/my_mnist_model.h5
+training/models/mnist/saved_model.pb
+training/models/mnist/variables/variables.data-00000-of-00001
+training/models/mnist/variables/variables.index
