@@ -34,8 +34,10 @@ class DifficultyPage extends StatelessWidget {
 
   start(context, int num) {
     Provider.of<SudokuState>(context, listen: false).reinitialize();
-    return () => Navigator.push(context,
-        MaterialPageRoute(builder: (context) => SudokuPage(difficulty: 0)));
+    return () => Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => const SudokuPage(difficulty: 0)));
   }
 
   @override
