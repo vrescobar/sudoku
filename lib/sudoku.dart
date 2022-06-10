@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:sudoku/sudoku_cell.dart';
+import 'package:sudoku/sudoku_state.dart';
 
 class Sudoku extends StatelessWidget {
   const Sudoku({Key? key}) : super(key: key);
@@ -21,45 +23,45 @@ class Sudoku extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           for (var x = 0; x < 9; x++) ...[
-            Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  for (var y = 0; y < 9; y++) ...[
-                    (() {
-                      BorderSide? top;
-                      BorderSide? left;
-                      BorderSide? bottom;
-                      BorderSide? right;
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                for (var y = 0; y < 9; y++) ...[
+                  (() {
+                    BorderSide? top;
+                    BorderSide? left;
+                    BorderSide? bottom;
+                    BorderSide? right;
 
-                      if (x % 3 == 0) {
-                        top = strongBorder;
-                      }
-                      if (y % 3 == 0) {
-                        left = strongBorder;
-                      }
-                      if (y == 8) {
-                        right = strongBorder;
-                      }
-                      if (x == 8) {
-                        bottom = strongBorder;
-                      }
+                    if (x % 3 == 0) {
+                      top = strongBorder;
+                    }
+                    if (y % 3 == 0) {
+                      left = strongBorder;
+                    }
+                    if (y == 8) {
+                      right = strongBorder;
+                    }
+                    if (x == 8) {
+                      bottom = strongBorder;
+                    }
 
-                      return SudokuCell(
-                        x: x,
-                        y: y,
-                        boxBorder: Border(
-                          top: top ?? defaultBorder,
-                          bottom: bottom ?? defaultBorder,
-                          left: left ?? defaultBorder,
-                          right: right ?? defaultBorder,
-                        ),
-                      );
-                    })()
-                  ]
-                ],
-              ),
+                    return SudokuCell(
+                      x: x,
+                      y: y,
+                      sudokuBoard:
+                          Provider.of<SudokuState>(context, listen: true),
+                      boxBorder: Border(
+                        top: top ?? defaultBorder,
+                        bottom: bottom ?? defaultBorder,
+                        left: left ?? defaultBorder,
+                        right: right ?? defaultBorder,
+                      ),
+                    );
+                  })()
+                ]
+              ],
             )
           ],
         ],

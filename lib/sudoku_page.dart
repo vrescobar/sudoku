@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:sudoku/sudoku.dart';
+import 'package:sudoku/sudoku_state.dart';
 
 class SudokuPage extends StatefulWidget {
   final int difficulty;
@@ -30,7 +33,7 @@ class _SudokuPageState extends State<SudokuPage> {
   }
 
   void handleTick() {
-    if (isPaused) {
+    if (!isPaused) {
       setState(() {
         secondsPassed = secondsPassed + 1;
         seconds = secondsPassed % 60;
@@ -43,24 +46,88 @@ class _SudokuPageState extends State<SudokuPage> {
   @override
   Widget build(BuildContext context) {
     final String difficulty = widget.difficulty == 0
-        ? "easy"
+        ? "Easy"
         : widget.difficulty == 1
-            ? "medium"
-            : "hard";
+            ? "Medium"
+            : "Hard";
+    var sudoku = Provider.of<SudokuState>(context);
+    var pauseButton = IconButton(
+      iconSize: 35,
+      onPressed: () {
+        if (sudoku.paused) {
+          sudoku.paused = false;
+        } else {
+          sudoku.paused = true;
+        }
+        setState(() {
+          isPaused = sudoku.paused;
+        });
+      },
+      icon: Icon(
+        sudoku.paused ? Icons.play_arrow : Icons.pause,
+      ),
+    );
     return Scaffold(
       appBar: AppBar(
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Sudoku $difficulty'),
-            Text([hours, minutes, seconds]
-                .map((e) => e.toString().padLeft(2, '0'))
-                .join(':')),
+            Text('$difficulty difficulty'),
+            Row(
+              children: [
+                pauseButton,
+                Text([hours, minutes, seconds]
+                    .map((e) => e.toString().padLeft(2, '0'))
+                    .join(':')),
+              ],
+            ),
           ],
         ),
       ),
-      body: const Center(
-        child: Sudoku(),
+      body: Center(
+        child: Stack(fit: StackFit.expand, children: [
+          const Center(child: Sudoku()),
+          if (sudoku.paused)
+            ClipRRect(
+              // Clip it cleanly.
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                child: Container(
+                  color: Colors.grey.withOpacity(0.1),
+                  alignment: Alignment.center,
+                  child: Center(
+                    child: Card(
+                      elevation: 4.0,
+                      child: Expanded(
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width * .35,
+                          height: MediaQuery.of(context).size.height * .25,
+                          child: Container(
+                            color: Colors.white,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text("Game Paused",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headline4),
+                                    pauseButton,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
       ),
     );
   }
