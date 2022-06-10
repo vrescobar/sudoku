@@ -1,56 +1,33 @@
-import 'dart:typed_data';
 import 'dart:ui';
-import 'package:flutter/services.dart';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as im;
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:sudoku/constants.dart';
 import 'package:tflite/tflite.dart';
 
-const int kModelInputSize = 28;
-const double kCanvasInnerOffset = 40.0;
-const double kCanvasSize = 200.0;
-const double kStrokeWidth = 12.0;
-const Color kBlackBrushColor = Colors.black;
-const bool kIsAntiAlias = true;
-const Color kBrushBlack = Colors.black;
-const Color kBrushWhite = Colors.white;
-
-final Paint kDrawingPaint = Paint()
-  ..strokeCap = StrokeCap.square
-  ..isAntiAlias = kIsAntiAlias
-  ..color = kBrushBlack
-  ..strokeWidth = kStrokeWidth;
-
-final Paint kWhitePaint = Paint()
-  ..strokeCap = StrokeCap.square
-  ..isAntiAlias = kIsAntiAlias
-  ..color = kBrushWhite
-  ..strokeWidth = kStrokeWidth;
-
-final kBackgroundPaint = Paint()..color = kBrushBlack;
-
-final Paint drawingPaint = Paint()
-  ..strokeCap = StrokeCap.square
-  ..isAntiAlias = kIsAntiAlias
-  ..color = kBlackBrushColor
-  ..strokeWidth = kStrokeWidth;
-
-class AppBrain {
+class Recognizer {
   Future loadModel() async {
-    Tflite.close();
     try {
       await Tflite.loadModel(
         model: "assets/converted_mnist_model.tflite",
         labels: "assets/labels.txt",
       );
     } on PlatformException {
-      print('Failed to load model.');
+      if (kDebugMode) {
+        print('Failed to load model.');
+      }
     }
+  }
+
+  dispose() {
+    Tflite.close();
   }
 
   Future<List<Object?>> processCanvasPoints(List<Offset> points) async {
     // We create an empty canvas 280x280 pixels
     const canvasSizeWithPadding = kCanvasSize + (2 * kCanvasInnerOffset);
-    const canvasOffset = Offset(kCanvasInnerOffset, kCanvasInnerOffset);
     final recorder = PictureRecorder();
     final canvas = Canvas(
       recorder,
@@ -122,22 +99,4 @@ class AppBrain {
                 (color & 0xFF) * 0.114)) /
         255.0;
   }
-}
-
-class DrawingPainter extends CustomPainter {
-  DrawingPainter({required this.offsetPoints});
-  List<Offset> offsetPoints;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPoints(PointMode.points, offsetPoints, drawingPaint);
-
-    // if (offsetPoints[i] != Offset.zero &&
-    //     offsetPoints[i + 1] != Offset.zero) {
-    //   canvas.drawLine(offsetPoints[i], offsetPoints[i + 1], drawingPaint);
-    // }
-  }
-
-  @override
-  bool shouldRepaint(DrawingPainter oldDelegate) => true;
 }

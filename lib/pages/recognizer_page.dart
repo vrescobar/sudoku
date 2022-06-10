@@ -1,6 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:sudoku/drawing_painter.dart';
+import 'package:sudoku/constants.dart';
+import 'package:sudoku/recognizer.dart';
+import 'package:sudoku/widgets/drawing_painter.dart';
 
 class RecognizerPage extends StatefulWidget {
   const RecognizerPage({Key? key}) : super(key: key);
@@ -32,7 +34,7 @@ BarChartGroupData _makeGroupData(int x, double y) {
 class _RecognizerPageState extends State<RecognizerPage> {
   List<Offset> points = [];
   List<BarChartGroupData> chartItems = [];
-  AppBrain brain = AppBrain();
+  Recognizer recognizer = Recognizer();
   void _buildBarChartInfo({List recognitions = const []}) {
     // Reset the list
     chartItems = [];
@@ -57,7 +59,7 @@ class _RecognizerPageState extends State<RecognizerPage> {
   @override
   void initState() {
     super.initState();
-    brain.loadModel();
+    recognizer.loadModel();
     _buildBarChartInfo();
   }
 
@@ -117,7 +119,8 @@ class _RecognizerPageState extends State<RecognizerPage> {
                     });
                   },
                   onPanEnd: (details) async {
-                    var predictions = await brain.processCanvasPoints(points);
+                    var predictions =
+                        await recognizer.processCanvasPoints(points);
                     setState(() {
                       _buildBarChartInfo(recognitions: predictions);
                     });
@@ -148,20 +151,6 @@ class _RecognizerPageState extends State<RecognizerPage> {
                         axisNameWidget: const Text("Recognized number")),
                     rightTitles: AxisTitles(),
                     leftTitles: AxisTitles(),
-
-                    // bottomTitles: AxisTitles(
-                    //     showTitles: true,
-                    // textStyle: TextStyle(
-                    //     color: Colors.black,
-                    //     fontWeight: FontWeight.bold,
-                    //     fontSize: 14),
-                    //     margin: 6,
-                    //     getTitles: (double value) {
-                    //       return value.toInt().toString();
-                    //     }),
-                    // leftTitles: SideTitles(
-                    //   showTitles: false,
-                    // ),
                   ),
                   borderData: FlBorderData(
                     show: false,

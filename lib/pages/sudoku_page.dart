@@ -4,8 +4,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:sudoku/sudoku.dart';
-import 'package:sudoku/sudoku_state.dart';
+import 'package:sudoku/widgets/sudoku.dart';
+import 'package:sudoku/models/sudoku_state.dart';
 
 class SudokuPage extends StatefulWidget {
   final int difficulty;
