@@ -27,7 +27,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         primarySwatch: Colors.blue,
       ),
-      home: const RecognizerPage(), // const DifficultyPage(),
+      home: const DifficultyPage(),
     );
   }
 }
@@ -48,6 +48,20 @@ class DifficultyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        actions: [
+          IconButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const RecognizerPage(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.settings))
+        ],
+      ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
