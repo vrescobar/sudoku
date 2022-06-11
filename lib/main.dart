@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sudoku/models/canvas_state.dart';
 import 'package:sudoku/pages/recognizer_page.dart';
 import 'package:sudoku/pages/sudoku_page.dart';
 import 'package:sudoku/models/sudoku_state.dart';
@@ -9,6 +10,7 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SudokuState()),
+        ChangeNotifierProvider(create: (_) => CanvasState()),
       ],
       child: const MyApp(),
     ),

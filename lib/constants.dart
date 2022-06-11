@@ -9,7 +9,7 @@ class Constants {
   static double canvasSize = 200.0 / ratioDivisor;
   static double borderSize = 2;
 
-  static double imageSize = 200.0;
+  static double imageSize = 200.0 / ratioDivisor;
   static int mnistImageSize = 28;
 
   static double strokeWidth = 12.0 / ratioDivisor;

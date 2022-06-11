@@ -31,7 +31,7 @@ class Recognizer {
   }
 
   Future<Uint8List> previewImage(List<Offset> points) async {
-    final picture = _pointsToPicture(points);
+    final picture = pointsToPicture(points);
     final image = await picture.toImage(
         Constants.mnistImageSize, Constants.mnistImageSize);
     var pngBytes = (await image.toByteData(format: ImageByteFormat.png))!;
@@ -39,14 +39,13 @@ class Recognizer {
     return pngBytes.buffer.asUint8List();
   }
 
-  Future recognize(List<Offset> points) async {
-    final picture = _pointsToPicture(points);
+  Future<List<dynamic>> recognize(Picture picture) async {
     Uint8List bytes =
         await _imageToByteListUint8(picture, Constants.mnistImageSize);
-    return _predict(bytes);
+    return (await _predict(bytes)) ?? [];
   }
 
-  Future _predict(Uint8List bytes) {
+  Future<List<dynamic>?> _predict(Uint8List bytes) {
     return Tflite.runModelOnBinary(binary: bytes);
   }
 
@@ -68,7 +67,7 @@ class Recognizer {
     return resultBytes.buffer.asUint8List();
   }
 
-  Picture _pointsToPicture(List<Offset> points) {
+  Picture pointsToPicture(List<Offset> points) {
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder, _canvasCullRect)
       ..scale(Constants.mnistImageSize / Constants.canvasSize);
