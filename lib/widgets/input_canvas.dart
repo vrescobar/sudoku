@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/constants.dart';
@@ -5,12 +7,14 @@ import 'package:sudoku/models/canvas_state.dart';
 import 'package:sudoku/widgets/drawing_painter.dart';
 
 class InputCanvas extends StatefulWidget {
-  final Decoration decoration;
-  final Function(int)? guessPromise;
+  final Decoration? decoration;
+  final Duration? cleanAfer;
+  final Function(int)? guessCallBack;
   const InputCanvas({
     Key? key,
-    required this.decoration,
-    this.guessPromise,
+    this.decoration,
+    this.guessCallBack,
+    this.cleanAfer,
   }) : super(key: key);
 
   @override
@@ -48,9 +52,13 @@ class _InputCanvasState extends State<InputCanvas> {
                 },
                 onPanEnd: (details) async {
                   int guess = await canvas.endAddingElements();
-                  if (widget.guessPromise != null) {
-                    return widget.guessPromise!(guess);
-                  }
+                  Timer(widget.cleanAfer ?? const Duration(milliseconds: 0),
+                      () {
+                    canvas.reset();
+                    if (widget.guessCallBack != null) {
+                      widget.guessCallBack!(guess);
+                    }
+                  });
                 },
                 child: ClipRect(
                   child: CustomPaint(

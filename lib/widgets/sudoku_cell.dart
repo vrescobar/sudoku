@@ -1,6 +1,8 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:sudoku/constants.dart';
 import 'package:sudoku/models/sudoku_state.dart';
+import 'package:sudoku/widgets/input_canvas.dart';
 
 class SudokuCell extends StatelessWidget {
   final int x, y;
@@ -17,12 +19,18 @@ class SudokuCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CellState cs =
-        Provider.of<SudokuState>(context, listen: true).values[x][y];
+    final CellState cs = sudokuBoard.values[x][y];
     Widget cellContent = Container();
 
-    if (cs.css == DisplayedState.empty) {
-      cellContent = Container();
+    if (cs.css == DisplayedState.empty && sudokuBoard.isCellSelected(x, y)) {
+      cellContent = InputCanvas(
+          decoration: null,
+          cleanAfer: const Duration(seconds: 1),
+          guessCallBack: (guess) {
+            sudokuBoard.guessValue(guess, x, y);
+          });
+    } else if (cs.css == DisplayedState.empty) {
+      // cellContent = Container();
     } else if (cs.css == DisplayedState.given) {
       cellContent = Text(
         cs.num.toString(),
@@ -41,18 +49,25 @@ class SudokuCell extends StatelessWidget {
     }
 
     return GestureDetector(
-      onTap: () => Provider.of<SudokuState>(context, listen: false).guessValue(
-          Provider.of<SudokuState>(context, listen: false).values[x][y].num,
-          x,
-          y),
+      onPanStart: (DragStartDetails details) {
+        if (!sudokuBoard.isCellSelected(x, y)) {
+          sudokuBoard.selectCell(x, y);
+        } else if (sudokuBoard.isCellSelected(x, y) &&
+            details.kind == PointerDeviceKind.stylus &&
+            cs.css == DisplayedState.guessed) {
+          sudokuBoard.removeGuess(x, y);
+        }
+      },
       child: Container(
         decoration: BoxDecoration(
-          border: boxBorder,
+          border: (sudokuBoard.isCellSelected(x, y))
+              ? Border.all(color: Colors.blueAccent)
+              : boxBorder,
           shape: BoxShape.rectangle,
         ),
         child: SizedBox(
-          width: 50,
-          height: 50,
+          width: Constants.canvasSize,
+          height: Constants.canvasSize,
           child: Center(
             child: cellContent,
           ),

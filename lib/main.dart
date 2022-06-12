@@ -27,7 +27,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         primarySwatch: Colors.blue,
       ),
-      home: const DifficultyPage(),
+      home: const DifficultyPage(), // SudokuPage(difficulty: 0), //
     );
   }
 }
@@ -36,7 +36,8 @@ class DifficultyPage extends StatelessWidget {
   const DifficultyPage({Key? key}) : super(key: key);
 
   start(context, int num) {
-    Provider.of<SudokuState>(context, listen: false).reinitialize();
+    Provider.of<SudokuState>(context, listen: false)
+        .reinitialize(difficulty: num);
     return () => Navigator.push(
           context,
           MaterialPageRoute(

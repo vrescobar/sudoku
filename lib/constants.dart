@@ -12,7 +12,7 @@ class Constants {
   static double imageSize = 200.0 / ratioDivisor;
   static int mnistImageSize = 28;
 
-  static double strokeWidth = 12.0 / ratioDivisor;
+  static double strokeWidth = 6.0 / ratioDivisor;
 }
 
 final Paint kDrawingPaint = Paint()

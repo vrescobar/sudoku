@@ -29,8 +29,11 @@ class SudokuState with ChangeNotifier {
   late List<List<CellState>> values;
   SudokuInnerState innerState = SudokuInnerState.started;
 
+  int? currentSelectedX;
+  int? currentSelectedY;
+
   SudokuState() {
-    reinitialize();
+    reinitialize(difficulty: 0);
   }
 
   bool get gameOver => isComplete && innerState == SudokuInnerState.win;
@@ -86,6 +89,22 @@ class SudokuState with ChangeNotifier {
     }
   }
 
+  bool isCellSelected(int x, int y) {
+    return currentSelectedX == x && currentSelectedY == y;
+  }
+
+  selectCell(int x, int y) {
+    if (innerState == SudokuInnerState.started &&
+        values[x][y].css != DisplayedState.given) {
+      currentSelectedX = x;
+      currentSelectedY = y;
+    } else {
+      currentSelectedX = null;
+      currentSelectedY = null;
+    }
+    notifyListeners();
+  }
+
   guessValue(int value, x, y) {
     if (innerState == SudokuInnerState.started &&
         values[x][y].css != DisplayedState.given) {
@@ -95,7 +114,7 @@ class SudokuState with ChangeNotifier {
     }
   }
 
-  reinitialize() {
+  reinitialize({int? difficulty = 0}) {
     innerState = SudokuInnerState.started;
     values = [];
     for (int x = 0; x < 9; x++) {
@@ -103,6 +122,10 @@ class SudokuState with ChangeNotifier {
       for (var y = 0; y < 9; y++) {
         values[x].add(CellState(x + 1, DisplayedState.given));
       }
+    }
+    for (int x = 0; x < 9; x++) {
+      var y = 4;
+      values[x][y].css = DisplayedState.empty;
     }
   }
 }

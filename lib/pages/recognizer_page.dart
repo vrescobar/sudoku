@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/models/canvas_state.dart';
@@ -38,9 +37,8 @@ class RecognizerPage extends StatelessWidget {
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
-            guessPromise: (_) {
-              Timer(const Duration(seconds: 3), canvas.reset);
-            },
+            guessCallBack: null,
+            cleanAfer: const Duration(seconds: 2),
           ),
           const CharBarPrediction(),
         ],
