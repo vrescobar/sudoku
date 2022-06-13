@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sudoku/models/canvas_state.dart';
-import 'package:sudoku/pages/recognizer_page.dart';
+import 'package:sudoku/pages/recognizer_test_page.dart';
 import 'package:sudoku/pages/sudoku_page.dart';
 import 'package:sudoku/models/sudoku_state.dart';
+import 'package:sudoku/recognizer.dart';
 
 void main() {
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SudokuState()),
-        ChangeNotifierProvider(create: (_) => CanvasState()),
+        ChangeNotifierProvider(create: (_) => Recognizer()),
       ],
       child: const MyApp(),
     ),
@@ -56,7 +56,7 @@ class DifficultyPage extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const RecognizerPage(),
+                    builder: (context) => const RecognizerTestPage(),
                   ),
                 );
               },

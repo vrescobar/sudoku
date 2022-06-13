@@ -1,16 +1,21 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sudoku/models/canvas_state.dart';
+
+import 'package:sudoku/models/recognizer_canvas.dart';
 
 class CharBarPrediction extends StatelessWidget {
-  const CharBarPrediction({Key? key}) : super(key: key);
   static Color barBackgroundColor = Colors.transparent;
   static double kChartBarWidth = 22;
+  final List<dynamic> predictions;
+
+  const CharBarPrediction({
+    Key? key,
+    required this.predictions,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    var canvas = Provider.of<CanvasState>(context);
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(32, 32, 32, 16),
@@ -29,7 +34,7 @@ class CharBarPrediction extends StatelessWidget {
             borderData: FlBorderData(
               show: false,
             ),
-            barGroups: buildBarChartInfo(canvas.predictions, context: context),
+            barGroups: buildBarChartInfo(predictions, context: context),
             // read about it in the below section
           ),
         ),

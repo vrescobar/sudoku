@@ -16,7 +16,11 @@ final _whitePaint = Paint()
 
 final _bgPaint = Paint()..color = Colors.black;
 
-class Recognizer {
+class Recognizer extends ChangeNotifier {
+  Recognizer() {
+    loadModel();
+  }
+
   Future loadModel() {
     Tflite.close();
 
@@ -26,8 +30,10 @@ class Recognizer {
     );
   }
 
+  @override
   dispose() {
     Tflite.close();
+    super.dispose();
   }
 
   Future<Uint8List> previewImage(List<Offset> points) async {

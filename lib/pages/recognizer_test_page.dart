@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:sudoku/models/canvas_state.dart';
+import 'package:sudoku/models/recognizer_canvas.dart';
 import 'package:sudoku/widgets/charbart_prediction.dart';
 import 'package:sudoku/widgets/input_canvas.dart';
 
-class RecognizerPage extends StatelessWidget {
-  const RecognizerPage({Key? key}) : super(key: key);
+class RecognizerTestPage extends StatelessWidget {
+  const RecognizerTestPage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    var canvas = Provider.of<CanvasState>(context, listen: false);
+    var canvas = RecognizerCanvas(context);
+
     return Scaffold(
       appBar: AppBar(title: const Text("Recognizer test")),
       floatingActionButton: FloatingActionButton(
@@ -31,6 +31,8 @@ class RecognizerPage extends StatelessWidget {
             ),
           ),
           InputCanvas(
+            context,
+            canvas: canvas,
             decoration: BoxDecoration(
               border: Border.all(
                 width: 3.0,
@@ -40,7 +42,7 @@ class RecognizerPage extends StatelessWidget {
             guessCallBack: null,
             cleanAfer: const Duration(seconds: 2),
           ),
-          const CharBarPrediction(),
+          CharBarPrediction(predictions: canvas.predictions),
         ],
       ),
     );

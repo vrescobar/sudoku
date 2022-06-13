@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
+import 'package:sudoku/models/recognizer_canvas.dart';
 import 'package:sudoku/models/sudoku_state.dart';
 import 'package:sudoku/widgets/input_canvas.dart';
 
@@ -24,11 +25,13 @@ class SudokuCell extends StatelessWidget {
 
     if (cs.css == DisplayedState.empty && sudokuBoard.isCellSelected(x, y)) {
       cellContent = InputCanvas(
-          decoration: null,
-          cleanAfer: const Duration(seconds: 1),
-          guessCallBack: (guess) {
-            sudokuBoard.guessValue(guess, x, y);
-          });
+        context,
+        decoration: null,
+        cleanAfer: const Duration(seconds: 1),
+        guessCallBack: (guess) {
+          sudokuBoard.guessValue(guess, x, y);
+        },
+      );
     } else if (cs.css == DisplayedState.empty) {
       // cellContent = Container();
     } else if (cs.css == DisplayedState.given) {

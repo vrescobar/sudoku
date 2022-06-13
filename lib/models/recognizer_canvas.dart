@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:sudoku/recognizer.dart';
 
-class CanvasState with ChangeNotifier {
-  final Recognizer recognizer = Recognizer();
+class RecognizerCanvas {
+  late Recognizer recognizer;
   List<Offset> points;
   List<dynamic> predictions = [];
   int? guess;
 
-  CanvasState({this.points = const []}) {
-    recognizer.loadModel();
+  RecognizerCanvas(BuildContext context, {this.points = const []}) {
+    recognizer = Provider.of<Recognizer>(context, listen: false);
     reset();
   }
 
@@ -16,12 +17,10 @@ class CanvasState with ChangeNotifier {
     points = [];
     predictions = [];
     guess = null;
-    notifyListeners();
   }
 
   void addPoint(Offset offset) {
     points.add(offset);
-    notifyListeners();
   }
 
   Future<int> endAddingElements() async {
@@ -30,7 +29,6 @@ class CanvasState with ChangeNotifier {
     predictions.sort(((a, b) =>
         (a["confidence"] as double).compareTo(b["confidence"] as double)));
     guess = predictions.first["index"];
-    notifyListeners();
     return predictions.first["index"];
   }
 }
