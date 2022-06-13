@@ -1,8 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-import 'package:sudoku/models/recognizer_canvas.dart';
 
 class CharBarPrediction extends StatelessWidget {
   static Color barBackgroundColor = Colors.transparent;

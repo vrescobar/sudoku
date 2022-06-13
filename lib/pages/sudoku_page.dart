@@ -17,7 +17,6 @@ class SudokuPage extends StatefulWidget {
 }
 
 class _SudokuPageState extends State<SudokuPage> {
-  final duration = const Duration(seconds: 1);
   bool isPaused = false;
   bool blurrGame = false;
   int secondsPassed = 0;
@@ -28,10 +27,16 @@ class _SudokuPageState extends State<SudokuPage> {
 
   @override
   void initState() {
-    timer ??= Timer.periodic(duration, (Timer t) {
+    timer ??= Timer.periodic(const Duration(seconds: 1), (Timer t) {
       handleTick();
     });
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
   }
 
   void handleTick() {

@@ -29,9 +29,6 @@ class SudokuState with ChangeNotifier {
   late List<List<CellState>> values;
   SudokuInnerState innerState = SudokuInnerState.started;
 
-  int? currentSelectedX;
-  int? currentSelectedY;
-
   SudokuState() {
     reinitialize(difficulty: 0);
   }
@@ -87,22 +84,6 @@ class SudokuState with ChangeNotifier {
     if (won) {
       innerState = SudokuInnerState.win;
     }
-  }
-
-  bool isCellSelected(int x, int y) {
-    return currentSelectedX == x && currentSelectedY == y;
-  }
-
-  selectCell(int x, int y) {
-    if (innerState == SudokuInnerState.started &&
-        values[x][y].css != DisplayedState.given) {
-      currentSelectedX = x;
-      currentSelectedY = y;
-    } else {
-      currentSelectedX = null;
-      currentSelectedY = null;
-    }
-    notifyListeners();
   }
 
   guessValue(int value, x, y) {

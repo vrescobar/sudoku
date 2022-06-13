@@ -4,14 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
 
 class DrawingPainter extends CustomPainter {
-  DrawingPainter({required this.offsetPoints});
-  List<Offset> offsetPoints;
+  List<List<Offset>> lines;
+  DrawingPainter({required this.lines});
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawPoints(PointMode.points, offsetPoints, drawingPaint);
+    for (var line in lines) {
+      canvas.drawPoints(PointMode.lines, line, drawingPaint);
+    }
   }
 
   @override
   bool shouldRepaint(DrawingPainter oldDelegate) => true;
+  // lines.length != oldDelegate.lines.length ||
+  // lines.last.length != lines.last.length;
+
 }

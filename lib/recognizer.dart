@@ -16,33 +16,23 @@ final _whitePaint = Paint()
 
 final _bgPaint = Paint()..color = Colors.black;
 
-class Recognizer extends ChangeNotifier {
-  Recognizer() {
+class Recognizer {
+  static final Recognizer _singleton = Recognizer._internal();
+  factory Recognizer() {
     loadModel();
+    return _singleton;
   }
+  Recognizer._internal();
 
-  Future loadModel() {
-    Tflite.close();
-
-    return Tflite.loadModel(
+  static Future loadModel() async {
+    await Tflite.loadModel(
       model: "assets/converted_mnist_model.tflite",
       labels: "assets/labels.txt",
     );
   }
 
-  @override
   dispose() {
     Tflite.close();
-    super.dispose();
-  }
-
-  Future<Uint8List> previewImage(List<Offset> points) async {
-    final picture = pointsToPicture(points);
-    final image = await picture.toImage(
-        Constants.mnistImageSize, Constants.mnistImageSize);
-    var pngBytes = (await image.toByteData(format: ImageByteFormat.png))!;
-
-    return pngBytes.buffer.asUint8List();
   }
 
   Future<List<dynamic>> recognize(Picture picture) async {
@@ -73,7 +63,7 @@ class Recognizer extends ChangeNotifier {
     return resultBytes.buffer.asUint8List();
   }
 
-  Picture pointsToPicture(List<Offset> points) {
+  Picture linesToPicture(List<List<Offset>> lines) {
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder, _canvasCullRect)
       ..scale(Constants.mnistImageSize / Constants.canvasSize);
@@ -82,7 +72,9 @@ class Recognizer extends ChangeNotifier {
         Rect.fromLTWH(0, 0, Constants.imageSize, Constants.imageSize),
         _bgPaint);
 
-    canvas.drawPoints(PointMode.points, points, _whitePaint);
+    for (var line in lines) {
+      canvas.drawPoints(PointMode.lines, line, _whitePaint);
+    }
 
     return recorder.endRecording();
   }

@@ -1,24 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:sudoku/models/recognizer_canvas.dart';
 import 'package:sudoku/widgets/charbart_prediction.dart';
 import 'package:sudoku/widgets/input_canvas.dart';
 
-class RecognizerTestPage extends StatelessWidget {
+class RecognizerTestPage extends StatefulWidget {
   const RecognizerTestPage({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    var canvas = RecognizerCanvas(context);
+  State<RecognizerTestPage> createState() => _RecognizerTestPageState();
+}
 
+class _RecognizerTestPageState extends State<RecognizerTestPage> {
+  List<dynamic> predictions = [];
+  final duration = const Duration(seconds: 1);
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Recognizer test")),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          canvas.reset();
-        },
-        tooltip: 'Clean',
-        child: const Icon(Icons.delete),
-      ),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
@@ -32,17 +31,25 @@ class RecognizerTestPage extends StatelessWidget {
           ),
           InputCanvas(
             context,
-            canvas: canvas,
+            waitBeforeDetection: duration,
             decoration: BoxDecoration(
               border: Border.all(
                 width: 3.0,
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
-            guessCallBack: null,
-            cleanAfer: const Duration(seconds: 2),
+            guessCallBack: (List<dynamic> preds, int topGuess) {
+              setState(() {
+                predictions = preds;
+              });
+              Timer(duration, () {
+                setState(() {
+                  predictions = [];
+                });
+              });
+            },
           ),
-          CharBarPrediction(predictions: canvas.predictions),
+          CharBarPrediction(predictions: predictions),
         ],
       ),
     );

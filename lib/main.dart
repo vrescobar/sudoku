@@ -3,14 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:sudoku/pages/recognizer_test_page.dart';
 import 'package:sudoku/pages/sudoku_page.dart';
 import 'package:sudoku/models/sudoku_state.dart';
-import 'package:sudoku/recognizer.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SudokuState()),
-        ChangeNotifierProvider(create: (_) => Recognizer()),
       ],
       child: const MyApp(),
     ),
@@ -27,7 +27,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         primarySwatch: Colors.blue,
       ),
-      home: const DifficultyPage(), // SudokuPage(difficulty: 0), //
+      home: const DifficultyPage(), // const SudokuPage(difficulty: 0), //
     );
   }
 }

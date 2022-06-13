@@ -3,23 +3,23 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:sudoku/constants.dart';
-import 'package:sudoku/models/recognizer_canvas.dart';
+import 'package:sudoku/recognizer.dart';
 import 'package:sudoku/widgets/drawing_painter.dart';
 
 class InputCanvas extends StatefulWidget {
   final Decoration? decoration;
-  final Duration? cleanAfer;
-  final Function(int)? guessCallBack;
+  final Duration waitBeforeDetection;
+  final bool cleanAfer;
+  final Function(List<dynamic>, int)? guessCallBack;
   final BuildContext context;
-  final RecognizerCanvas? canvas;
 
   const InputCanvas(
     this.context, {
-    this.decoration,
     Key? key,
-    this.cleanAfer,
+    this.decoration,
     this.guessCallBack,
-    this.canvas,
+    this.cleanAfer = true,
+    this.waitBeforeDetection = const Duration(milliseconds: 2),
   }) : super(key: key);
 
   @override
@@ -27,43 +27,83 @@ class InputCanvas extends StatefulWidget {
 }
 
 class _InputCanvasState extends State<InputCanvas> {
-  late final RecognizerCanvas canvas;
   int? guess;
+  List<List<Offset>> lines = [];
+  List<Offset> points = [];
+  Timer? timerTakeAction;
+
+  Future<List<dynamic>> checkCanvas(context, lines) async {
+    var recognizer = Recognizer();
+    var picture = recognizer.linesToPicture(lines);
+    List<dynamic> predictions = await recognizer.recognize(picture);
+    predictions.sort(((a, b) =>
+        (a["confidence"] as double).compareTo(b["confidence"] as double)));
+    return predictions;
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    canvas = widget.canvas ?? RecognizerCanvas(context);
     return Container(
       decoration: widget.decoration,
       child: Builder(
         builder: (BuildContext context) {
           return GestureDetector(
-            onPanUpdate: (details) {
-              RenderBox renderBox = context.findRenderObject()! as RenderBox;
-              final Offset offset =
-                  renderBox.globalToLocal(details.globalPosition);
-              canvas.addPoint(offset);
-            },
             onPanStart: (details) {
               RenderBox renderBox = context.findRenderObject()! as RenderBox;
               final Offset offset =
                   renderBox.globalToLocal(details.globalPosition);
-              canvas.addPoint(offset);
+              setState(() {
+                lines.add(points);
+                points.add(offset);
+              });
+            },
+            onPanUpdate: (details) {
+              RenderBox renderBox = context.findRenderObject()! as RenderBox;
+              final Offset offset =
+                  renderBox.globalToLocal(details.globalPosition);
+              setState(() {
+                points.add(offset);
+              });
             },
             onPanEnd: (details) async {
-              int guess = await canvas.endAddingElements();
-              Timer(widget.cleanAfer ?? const Duration(milliseconds: 0), () {
-                canvas.reset();
-                if (widget.guessCallBack != null) {
-                  widget.guessCallBack!(guess);
+              lines.add(points);
+              points = [];
+              var predictions = await checkCanvas(context, lines);
+              var topGuess = predictions.first["index"];
+              timerTakeAction?.cancel();
+              timerTakeAction ??= Timer(widget.waitBeforeDetection, () {
+                FocusScopeNode currentFocus = FocusScope.of(context);
+                if (!currentFocus.hasPrimaryFocus) {
+                  currentFocus.unfocus();
                 }
+                if (widget.cleanAfer) {
+                  setState(() {
+                    lines = [];
+                    points = [];
+                  });
+                }
+                if (widget.guessCallBack != null) {
+                  widget.guessCallBack!(predictions, topGuess);
+                }
+
+                //   Timer(widget.cleanAfer ?? const Duration(milliseconds: 0), () {
+                // setState(() {
+                //   lines = [];
+                //   points = [];
+                // });
+                //   });
               });
             },
             child: ClipRect(
               child: CustomPaint(
                 size: Size(Constants.canvasSize, Constants.canvasSize),
                 painter: DrawingPainter(
-                  offsetPoints: canvas.points,
+                  lines: lines,
                 ),
               ),
             ),

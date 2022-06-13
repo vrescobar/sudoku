@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
-import 'package:sudoku/models/recognizer_canvas.dart';
 import 'package:sudoku/models/sudoku_state.dart';
 import 'package:sudoku/widgets/input_canvas.dart';
 
@@ -23,17 +22,15 @@ class SudokuCell extends StatelessWidget {
     final CellState cs = sudokuBoard.values[x][y];
     Widget cellContent = Container();
 
-    if (cs.css == DisplayedState.empty && sudokuBoard.isCellSelected(x, y)) {
+    if (cs.css == DisplayedState.empty) {
       cellContent = InputCanvas(
         context,
         decoration: null,
-        cleanAfer: const Duration(seconds: 1),
-        guessCallBack: (guess) {
+        cleanAfer: false,
+        guessCallBack: (_, int guess) {
           sudokuBoard.guessValue(guess, x, y);
         },
       );
-    } else if (cs.css == DisplayedState.empty) {
-      // cellContent = Container();
     } else if (cs.css == DisplayedState.given) {
       cellContent = Text(
         cs.num.toString(),
@@ -53,19 +50,14 @@ class SudokuCell extends StatelessWidget {
 
     return GestureDetector(
       onPanStart: (DragStartDetails details) {
-        if (!sudokuBoard.isCellSelected(x, y)) {
-          sudokuBoard.selectCell(x, y);
-        } else if (sudokuBoard.isCellSelected(x, y) &&
-            details.kind == PointerDeviceKind.stylus &&
+        if (details.kind == PointerDeviceKind.stylus &&
             cs.css == DisplayedState.guessed) {
           sudokuBoard.removeGuess(x, y);
         }
       },
       child: Container(
         decoration: BoxDecoration(
-          border: (sudokuBoard.isCellSelected(x, y))
-              ? Border.all(color: Colors.blueAccent)
-              : boxBorder,
+          border: boxBorder,
           shape: BoxShape.rectangle,
         ),
         child: SizedBox(
