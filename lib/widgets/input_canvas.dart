@@ -35,9 +35,9 @@ class _InputCanvasState extends State<InputCanvas> {
 
   Future<Map<String, dynamic>> checkCanvas(context, lines) async {
     var recognizer = Recognizer();
-    var picture = recognizer.linesToPicture(lines);
-    var bg = (await picture.toImage(
-        Constants.mnistImageSize, Constants.mnistImageSize));
+    var picture = await recognizer.linesToPicture(lines);
+    var bg =
+        (await picture.toImage(Constants.mnistCanvas, Constants.mnistCanvas));
     ByteData? png = await bg.toByteData(format: ImageByteFormat.png);
     List<dynamic> predictions = await recognizer.recognize(picture);
     predictions.sort(((a, b) =>
@@ -77,7 +77,7 @@ class _InputCanvasState extends State<InputCanvas> {
         },
         child: ClipRect(
           child: CustomPaint(
-            size: Size(Constants.canvasSize, Constants.canvasSize),
+            size: Size(Constants.imageSize, Constants.imageSize),
             painter: DrawingPainter(
               lines: lines,
             ),

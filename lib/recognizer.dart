@@ -4,18 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
 import 'package:tflite/tflite.dart';
 
-final _canvasRecreation = Rect.fromPoints(
-  Offset.zero,
-  Offset(Constants.imageSize, Constants.imageSize),
-);
-
-final _strokePaint = Paint()
-  ..strokeCap = StrokeCap.round
-  ..color = Colors.white
-  ..strokeWidth = Constants.strokeWidth;
-
-final _backgroundPaint = Paint()..color = Colors.black;
-
 class Recognizer {
   static final Recognizer _singleton = Recognizer._internal();
   factory Recognizer() {
@@ -45,7 +33,7 @@ class Recognizer {
   }
 
   Future<Uint8List> imageToByteListUint8(Picture pic) async {
-    var size = Constants.mnistImageSize;
+    var size = Constants.mnistCanvas;
     final img = await pic.toImage(size, size);
     final imgBytes = await img.toByteData();
     final resultBytes = Float32List(size * size);
@@ -63,11 +51,23 @@ class Recognizer {
     return resultBytes.buffer.asUint8List();
   }
 
-  Picture linesToPicture(List<List<Offset>> lines) {
-    final recorder = PictureRecorder();
-    final canvas = Canvas(recorder, _canvasRecreation)
-      ..scale(Constants.mnistImageSize / Constants.canvasSize);
+  final _canvasRecreation =
+      Rect.fromLTWH(0, 0, Constants.imageSize, Constants.imageSize);
 
+  final _strokePaint = Paint()
+    ..strokeCap = StrokeCap.round
+    ..color = Colors.white
+    ..strokeWidth = Constants.strokeWidth;
+
+  final _backgroundPaint = Paint()..color = Colors.black;
+
+  Future<Picture> linesToPicture(List<List<Offset>> lines) async {
+    final recorder = PictureRecorder();
+    var rationCanvasToMNISTCanvas = Constants.mnistCanvas / Constants.imageSize;
+    final canvas = Canvas(recorder, _canvasRecreation)
+      ..scale(rationCanvasToMNISTCanvas);
+
+    // Black Rectangle
     canvas.drawRect(
         Rect.fromLTWH(0, 0, Constants.imageSize, Constants.imageSize),
         _backgroundPaint);
@@ -76,6 +76,31 @@ class Recognizer {
       canvas.drawPoints(PointMode.lines, line, _strokePaint);
     }
 
+    /*
+    // Now let's Center the image
+    final recorder2 = PictureRecorder();
+
+    double offsetXY = (Constants.mnistCanvas - Constants.mnistImageSize) *
+        rationCanvasToMNISTCanvas;
+
+    var image = await recorder
+        .endRecording()
+        .toImage(Constants.imageSize.toInt(), Constants.imageSize.toInt());
+
+    final canvas2 = Canvas(
+        recorder2,
+        Rect.fromPoints(
+          Offset.zero,
+          Offset(Constants.imageSize, Constants.imageSize),
+        ))
+      ..scale(rationCanvasToMNISTCanvas)
+      ..drawRect(Rect.fromLTWH(0, 0, Constants.imageSize, Constants.imageSize),
+          _backgroundPaint);
+
+    canvas2.drawImage(image, Offset(8, 8), _strokePaint);
+
+    return recorder2.endRecording();
+    */
     return recorder.endRecording();
   }
 }

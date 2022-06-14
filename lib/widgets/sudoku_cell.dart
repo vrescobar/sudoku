@@ -67,8 +67,8 @@ class SudokuCell extends StatelessWidget {
           shape: BoxShape.rectangle,
         ),
         child: SizedBox(
-          width: Constants.canvasSize,
-          height: Constants.canvasSize,
+          width: Constants.imageSize,
+          height: Constants.imageSize,
           child: Center(
             child: cellContent,
           ),

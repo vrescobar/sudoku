@@ -6,13 +6,12 @@ const double ratioDivisor = 4.0;
 class Constants {
   static Color brushBlack = Colors.black;
   static Color brushWhite = Colors.white;
-  static double canvasSize = 200.0 / ratioDivisor;
   static double borderSize = 2;
 
   static double imageSize = 200.0 / ratioDivisor;
-  static int mnistImageSize = 28;
-
   static double strokeWidth = 6.0 / ratioDivisor;
+  static int mnistImageSize = 20;
+  static int mnistCanvas = 28;
 }
 
 final Paint kDrawingPaint = Paint()
