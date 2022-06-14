@@ -46,6 +46,23 @@ class SudokuState with ChangeNotifier {
     notifyListeners();
   }
 
+  double scaleFactor = 1.0;
+  double _baseScaleFactor = 1.0;
+  onScaleStart(ScaleStartDetails details) {
+    _baseScaleFactor = scaleFactor;
+    notifyListeners();
+  }
+
+  scaleUpdateDetails(ScaleUpdateDetails details) {
+    scaleFactor = _baseScaleFactor * details.scale;
+    if (scaleFactor <= 0.2) {
+      scaleFactor = 0.5;
+    } else if (scaleFactor >= 2) {
+      scaleFactor = 2;
+    }
+    notifyListeners();
+  }
+
   showValue(x, y) {
     values[x][y].showValue();
     notifyListeners();

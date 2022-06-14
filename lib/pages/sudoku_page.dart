@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sudoku/widgets/scale_adjuster.dart';
 
 import 'package:sudoku/widgets/sudoku.dart';
 import 'package:sudoku/models/sudoku_state.dart';
@@ -24,7 +25,6 @@ class _SudokuPageState extends State<SudokuPage> {
   int seconds = 0;
   int minutes = 0;
   int hours = 0;
-
   @override
   void initState() {
     timer ??= Timer.periodic(const Duration(seconds: 1), (Timer t) {
@@ -175,13 +175,20 @@ class _SudokuPageState extends State<SudokuPage> {
             ],
           ),
         ),
-        body: Center(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const Center(child: Sudoku()),
-              if (blurrGame) OverlayBlurred(child: Container()),
-            ],
+        body: ScaleAdjuster(
+          child: Center(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Center(
+                  child: Transform.scale(
+                    scale: sudoku.scaleFactor,
+                    child: const Sudoku(),
+                  ),
+                ),
+                if (blurrGame) OverlayBlurred(child: Container()),
+              ],
+            ),
           ),
         ),
       ),
