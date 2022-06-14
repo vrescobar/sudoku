@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
-
 import 'package:sudoku/constants.dart';
 import 'package:sudoku/recognizer.dart';
 import 'package:sudoku/widgets/drawing_painter.dart';
@@ -10,7 +11,7 @@ class InputCanvas extends StatefulWidget {
   final Decoration? decoration;
   final Duration waitBeforeDetection;
   final bool cleanAfer;
-  final Function(List<dynamic>, int)? guessCallBack;
+  final Function(ByteData?, List<dynamic>, int)? guessCallBack;
   final BuildContext context;
 
   const InputCanvas(
@@ -32,13 +33,16 @@ class _InputCanvasState extends State<InputCanvas> {
   List<Offset> points = [];
   Timer? timerTakeAction;
 
-  Future<List<dynamic>> checkCanvas(context, lines) async {
+  Future<Map<String, dynamic>> checkCanvas(context, lines) async {
     var recognizer = Recognizer();
     var picture = recognizer.linesToPicture(lines);
+    var bg = (await picture.toImage(
+        Constants.mnistImageSize, Constants.mnistImageSize));
+    ByteData? png = await bg.toByteData(format: ImageByteFormat.png);
     List<dynamic> predictions = await recognizer.recognize(picture);
     predictions.sort(((a, b) =>
         (a["confidence"] as double).compareTo(b["confidence"] as double)));
-    return predictions;
+    return {"predictions": predictions, "computerImage": png};
   }
 
   @override
@@ -90,11 +94,13 @@ class _InputCanvasState extends State<InputCanvas> {
     timerTakeAction ??= Timer(widget.waitBeforeDetection, () {
       FocusScopeNode currentFocus = FocusScope.of(context);
       if (widget.guessCallBack != null) {
-        futurePredictions.then((predictions) {
+        futurePredictions.then((predictionsMap) {
+          var predictions = predictionsMap["predictions"];
+          ByteData? computerImage = predictionsMap["computerImage"];
           var topGuess = predictions.first["index"];
           // prevent number 0
           if (topGuess <= 9 && topGuess >= 1) {
-            widget.guessCallBack!(predictions, topGuess);
+            widget.guessCallBack!(computerImage, predictions, topGuess);
           }
         });
       }
