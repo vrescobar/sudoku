@@ -5,12 +5,12 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
 import 'package:sudoku/recognizer.dart';
-import 'package:sudoku/widgets/drawing_painter.dart';
+import 'package:sudoku/widgets/scratcher.dart';
 
 class InputCanvas extends StatefulWidget {
   final Decoration? decoration;
   final Duration waitBeforeDetection;
-  final bool cleanAfer;
+  final bool cleanAfter;
   final Function(ByteData?, List<dynamic>, int)? guessCallBack;
   final BuildContext context;
 
@@ -19,8 +19,8 @@ class InputCanvas extends StatefulWidget {
     Key? key,
     this.decoration,
     this.guessCallBack,
-    this.cleanAfer = true,
-    this.waitBeforeDetection = const Duration(milliseconds: 2),
+    this.cleanAfter = true,
+    this.waitBeforeDetection = const Duration(seconds: 2),
   }) : super(key: key);
 
   @override
@@ -29,8 +29,6 @@ class InputCanvas extends StatefulWidget {
 
 class _InputCanvasState extends State<InputCanvas> {
   int? guess;
-  List<List<Offset>> lines = [];
-  List<Offset> points = [];
   Timer? timerTakeAction;
 
   Future<Map<String, dynamic>> checkCanvas(context, lines) async {
@@ -54,65 +52,26 @@ class _InputCanvasState extends State<InputCanvas> {
   Widget build(BuildContext context) {
     return Container(
       decoration: widget.decoration,
-      child: Listener(
-        onPointerDown: (details) {
-          timerTakeAction?.cancel();
-          final Offset offset = details.localPosition;
-          setState(() {
-            points.add(offset);
-            lines.add(points);
-            points.add(offset);
-          });
-        },
-        onPointerMove: (details) {
-          timerTakeAction?.cancel();
-          setState(() {
-            points.add(details.localPosition);
-          });
-        },
-        onPointerUp: (details) async {
-          lines.add(points);
-          points = [];
-          beginCheckTheFigure();
-        },
-        child: ClipRect(
-          child: CustomPaint(
-            size: Size(Constants.imageSize, Constants.imageSize),
-            painter: DrawingPainter(
-              lines: lines,
-            ),
-          ),
+      child: Scratcher(
+        onScratchEnd: checkPattern,
+        actionDelay: widget.waitBeforeDetection,
+        cleanAfter: widget.cleanAfter,
+        child: SizedBox(
+          width: Constants.imageSize,
+          height: Constants.imageSize,
         ),
       ),
     );
   }
 
-  void beginCheckTheFigure() {
-    var futurePredictions = checkCanvas(context, lines);
-    timerTakeAction?.cancel();
-    timerTakeAction = null;
-    timerTakeAction ??= Timer(widget.waitBeforeDetection, () {
-      FocusScopeNode currentFocus = FocusScope.of(context);
-      if (widget.guessCallBack != null) {
-        futurePredictions.then((predictionsMap) {
-          var predictions = predictionsMap["predictions"];
-          ByteData? computerImage = predictionsMap["computerImage"];
-          var topGuess = predictions.first["index"];
-          // prevent number 0
-          if (topGuess <= 9 && topGuess >= 1) {
-            widget.guessCallBack!(computerImage, predictions, topGuess);
-          }
-        });
-      }
-      if (!currentFocus.hasPrimaryFocus) {
-        currentFocus.unfocus();
-      }
-
-      if (widget.cleanAfer) {
-        setState(() {
-          lines = [];
-          points = [];
-        });
+  checkPattern(List<List<Offset>> lines) {
+    checkCanvas(context, lines).then((predictionsMap) {
+      var predictions = predictionsMap["predictions"];
+      ByteData? computerImage = predictionsMap["computerImage"];
+      var topGuess = predictions.first["index"];
+      // prevent number 0
+      if (topGuess <= 9 && topGuess >= 1) {
+        widget.guessCallBack!(computerImage, predictions, topGuess);
       }
     });
   }

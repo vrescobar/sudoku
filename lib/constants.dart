@@ -26,7 +26,7 @@ final Paint kWhitePaint = Paint()
   ..color = Constants.brushWhite
   ..strokeWidth = Constants.strokeWidth;
 
-final Paint drawingPaint = Paint()
+final Paint drawingPaintbrush = Paint()
   ..strokeCap = StrokeCap.square
   ..isAntiAlias = _kIsAntiAlias
   ..color = Constants.brushBlack

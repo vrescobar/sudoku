@@ -59,7 +59,7 @@ class _RecognizerTestPageState extends State<RecognizerTestPage> {
           else
             InputCanvas(
               context,
-              cleanAfer: true,
+              cleanAfter: true,
               waitBeforeDetection: const Duration(seconds: 3),
               decoration: BoxDecoration(
                 border: Border.all(
