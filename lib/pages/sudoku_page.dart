@@ -102,12 +102,19 @@ class _SudokuPageState extends State<SudokuPage> {
             title: const Center(child: Text("Game Paused")),
             actions: <Widget>[
               Center(
-                child: IconButton(
-                  iconSize: 35,
-                  onPressed: () {
-                    Navigator.of(context).pop(false);
-                  },
-                  icon: const Icon(Icons.play_arrow),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      iconSize: 35,
+                      onPressed: () {
+                        Navigator.of(context).pop(false);
+                      },
+                      icon: const Icon(Icons.play_arrow),
+                    ),
+                    const Text("Continue?"),
+                  ],
                 ),
               ),
             ],
