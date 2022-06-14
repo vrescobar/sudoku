@@ -26,9 +26,7 @@ class SudokuCell extends StatelessWidget {
     if (cs.css == DisplayedState.empty) {
       cellContent = InputCanvas(
         context,
-        decoration: null,
         waitBeforeDetection: const Duration(seconds: 1),
-        cleanAfer: false,
         guessCallBack: (_, int guess) {
           if (kDebugMode) {
             print('Sudoku ${x + 1}:${y + 1} guess $guess');

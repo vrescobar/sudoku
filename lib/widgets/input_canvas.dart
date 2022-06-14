@@ -50,58 +50,50 @@ class _InputCanvasState extends State<InputCanvas> {
   Widget build(BuildContext context) {
     return Container(
       decoration: widget.decoration,
-      child: Builder(
-        builder: (BuildContext context) {
-          return GestureDetector(
-            onPanStart: (details) {
-              timerTakeAction?.cancel();
-              RenderBox renderBox = context.findRenderObject()! as RenderBox;
-              final Offset offset =
-                  renderBox.globalToLocal(details.globalPosition);
-              setState(() {
-                points.add(offset);
-                lines.add(points);
-                points.add(offset);
-              });
-            },
-            onPanUpdate: (details) {
-              timerTakeAction?.cancel();
-              RenderBox renderBox = context.findRenderObject()! as RenderBox;
-              final Offset offset =
-                  renderBox.globalToLocal(details.globalPosition);
-              setState(() {
-                points.add(offset);
-              });
-              // beginCheckTheFigure();
-            },
-            onPanEnd: (details) async {
-              lines.add(points);
-              points = [];
-              beginCheckTheFigure();
-            },
-            child: ClipRect(
-              child: CustomPaint(
-                size: Size(Constants.canvasSize, Constants.canvasSize),
-                painter: DrawingPainter(
-                  lines: lines,
-                ),
-              ),
-            ),
-          );
+      child: Listener(
+        onPointerDown: (details) {
+          timerTakeAction?.cancel();
+          final Offset offset = details.localPosition;
+          setState(() {
+            points.add(offset);
+            lines.add(points);
+            points.add(offset);
+          });
         },
+        onPointerMove: (details) {
+          timerTakeAction?.cancel();
+          setState(() {
+            points.add(details.localPosition);
+          });
+        },
+        onPointerUp: (details) async {
+          lines.add(points);
+          points = [];
+          beginCheckTheFigure();
+        },
+        child: ClipRect(
+          child: CustomPaint(
+            size: Size(Constants.canvasSize, Constants.canvasSize),
+            painter: DrawingPainter(
+              lines: lines,
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  void beginCheckTheFigure() async {
-    var predictions = await checkCanvas(context, lines);
-    var topGuess = predictions.first["index"];
+  void beginCheckTheFigure() {
+    var futurePredictions = checkCanvas(context, lines);
     timerTakeAction?.cancel();
     timerTakeAction = null;
     timerTakeAction ??= Timer(widget.waitBeforeDetection, () {
       FocusScopeNode currentFocus = FocusScope.of(context);
       if (widget.guessCallBack != null) {
-        widget.guessCallBack!(predictions, topGuess);
+        futurePredictions.then((predictions) {
+          var topGuess = predictions.first["index"];
+          widget.guessCallBack!(predictions, topGuess);
+        });
       }
       if (!currentFocus.hasPrimaryFocus) {
         currentFocus.unfocus();
