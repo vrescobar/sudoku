@@ -23,8 +23,8 @@ class CharBarPrediction extends StatelessWidget {
             titlesData: FlTitlesData(
               show: true,
               topTitles: AxisTitles(
-                  axisNameSize: 24,
-                  axisNameWidget: const Text("Recognized number")),
+                axisNameSize: 24,
+              ),
               rightTitles: AxisTitles(),
               leftTitles: AxisTitles(),
             ),
