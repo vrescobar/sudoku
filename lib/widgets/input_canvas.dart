@@ -54,50 +54,30 @@ class _InputCanvasState extends State<InputCanvas> {
         builder: (BuildContext context) {
           return GestureDetector(
             onPanStart: (details) {
+              timerTakeAction?.cancel();
               RenderBox renderBox = context.findRenderObject()! as RenderBox;
               final Offset offset =
                   renderBox.globalToLocal(details.globalPosition);
               setState(() {
+                points.add(offset);
                 lines.add(points);
                 points.add(offset);
               });
             },
             onPanUpdate: (details) {
+              timerTakeAction?.cancel();
               RenderBox renderBox = context.findRenderObject()! as RenderBox;
               final Offset offset =
                   renderBox.globalToLocal(details.globalPosition);
               setState(() {
                 points.add(offset);
               });
+              // beginCheckTheFigure();
             },
             onPanEnd: (details) async {
               lines.add(points);
               points = [];
-              var predictions = await checkCanvas(context, lines);
-              var topGuess = predictions.first["index"];
-              timerTakeAction?.cancel();
-              timerTakeAction ??= Timer(widget.waitBeforeDetection, () {
-                FocusScopeNode currentFocus = FocusScope.of(context);
-                if (!currentFocus.hasPrimaryFocus) {
-                  currentFocus.unfocus();
-                }
-                if (widget.cleanAfer) {
-                  setState(() {
-                    lines = [];
-                    points = [];
-                  });
-                }
-                if (widget.guessCallBack != null) {
-                  widget.guessCallBack!(predictions, topGuess);
-                }
-
-                //   Timer(widget.cleanAfer ?? const Duration(milliseconds: 0), () {
-                // setState(() {
-                //   lines = [];
-                //   points = [];
-                // });
-                //   });
-              });
+              beginCheckTheFigure();
             },
             child: ClipRect(
               child: CustomPaint(
@@ -111,5 +91,28 @@ class _InputCanvasState extends State<InputCanvas> {
         },
       ),
     );
+  }
+
+  void beginCheckTheFigure() async {
+    var predictions = await checkCanvas(context, lines);
+    var topGuess = predictions.first["index"];
+    timerTakeAction?.cancel();
+    timerTakeAction = null;
+    timerTakeAction ??= Timer(widget.waitBeforeDetection, () {
+      FocusScopeNode currentFocus = FocusScope.of(context);
+      if (widget.guessCallBack != null) {
+        widget.guessCallBack!(predictions, topGuess);
+      }
+      if (!currentFocus.hasPrimaryFocus) {
+        currentFocus.unfocus();
+      }
+
+      if (widget.cleanAfer) {
+        setState(() {
+          lines = [];
+          points = [];
+        });
+      }
+    });
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
@@ -26,8 +27,12 @@ class SudokuCell extends StatelessWidget {
       cellContent = InputCanvas(
         context,
         decoration: null,
+        waitBeforeDetection: const Duration(seconds: 1),
         cleanAfer: false,
         guessCallBack: (_, int guess) {
+          if (kDebugMode) {
+            print('Sudoku ${x + 1}:${y + 1} guess $guess');
+          }
           sudokuBoard.guessValue(guess, x, y);
         },
       );
