@@ -74,6 +74,8 @@ class _SudokuPageState extends State<SudokuPage> {
               ),
               TextButton(
                 onPressed: () {
+                  Provider.of<SudokuState>(context, listen: false).endGame =
+                      true;
                   Navigator.of(context).pop(true);
                 },
                 child: const Text('Exit'),
@@ -127,6 +129,9 @@ class _SudokuPageState extends State<SudokuPage> {
             ? "Medium"
             : "Hard";
     var sudoku = Provider.of<SudokuState>(context);
+    if (sudoku.endGame) {
+      sudoku.newGame(difficulty: widget.difficulty);
+    }
     var pauseButton = IconButton(
       iconSize: 35,
       onPressed: () {

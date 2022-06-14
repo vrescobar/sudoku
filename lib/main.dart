@@ -37,8 +37,6 @@ class DifficultyPage extends StatelessWidget {
   const DifficultyPage({Key? key}) : super(key: key);
 
   start(context, int num) {
-    Provider.of<SudokuState>(context, listen: false)
-        .reinitialize(difficulty: num);
     return () => Navigator.push(
           context,
           MaterialPageRoute(

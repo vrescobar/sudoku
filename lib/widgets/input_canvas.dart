@@ -59,7 +59,7 @@ class _InputCanvasState extends State<InputCanvas> {
         brush: Paint()
           ..strokeCap = StrokeCap.round
           ..isAntiAlias = true
-          ..color = Colors.black
+          ..color = Colors.blueGrey.shade300
           ..strokeWidth = 2.0,
         child: SizedBox(
           width: Constants.imageSize,

@@ -29,9 +29,9 @@ class SudokuState with ChangeNotifier {
   late List<List<CellState>> values;
   SudokuInnerState innerState = SudokuInnerState.started;
 
-  SudokuState() {
-    reinitialize(difficulty: 0);
-  }
+  SudokuState();
+
+  bool endGame = true;
 
   bool get gameWon => isComplete && innerState == SudokuInnerState.win;
   bool get gameLost => isComplete && innerState != SudokuInnerState.win;
@@ -113,7 +113,7 @@ class SudokuState with ChangeNotifier {
     }
   }
 
-  reinitialize({int? difficulty = 0}) {
+  _reinitialize({int? difficulty = 0}) {
     innerState = SudokuInnerState.started;
     values = [];
     for (int x = 0; x < 9; x++) {
@@ -126,5 +126,10 @@ class SudokuState with ChangeNotifier {
       var y = 4;
       values[x][y].css = DisplayedState.empty;
     }
+  }
+
+  void newGame({required int difficulty}) {
+    endGame = false;
+    _reinitialize(difficulty: difficulty);
   }
 }
