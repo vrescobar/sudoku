@@ -17,10 +17,16 @@ class SudokuCell extends StatelessWidget {
       required this.sudokuBoard,
       required this.boxBorder})
       : super(key: key);
-
   @override
   Widget build(BuildContext context) {
     final CellState cs = sudokuBoard.values[x][y];
+    const TextStyle givenCellTextStyle = TextStyle(fontSize: 20.0);
+    final defaultGuessTextStyle = TextStyle(
+        fontSize: 20.0,
+        color: Colors.blueGrey.shade500,
+        fontStyle: FontStyle.italic);
+    TextStyle wrongCellTextStyle = const TextStyle(
+        fontSize: 20.0, color: Colors.red, fontStyle: FontStyle.italic);
     Widget cellContent = Container();
 
     if (cs.css == DisplayedState.empty) {
@@ -37,17 +43,12 @@ class SudokuCell extends StatelessWidget {
     } else if (cs.css == DisplayedState.given) {
       cellContent = Text(
         cs.num.toString(),
-        style: const TextStyle(
-          fontSize: 14.0,
-          fontWeight: FontWeight.bold,
-        ),
+        style: givenCellTextStyle,
       );
     } else if (cs.css == DisplayedState.guessed) {
-      var style = !(sudokuBoard.gameOver)
-          ? const TextStyle(color: Colors.black54)
-          : (cs.correctGuess)
-              ? const TextStyle(fontStyle: FontStyle.italic)
-              : const TextStyle(color: Colors.red, fontStyle: FontStyle.italic);
+      var style = (sudokuBoard.gameLost && cs.guess != cs.num)
+          ? wrongCellTextStyle
+          : defaultGuessTextStyle;
       cellContent = Text((cs.guess ?? cs.num).toString(), style: style);
     }
 

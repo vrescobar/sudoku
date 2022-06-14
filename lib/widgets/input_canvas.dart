@@ -92,7 +92,10 @@ class _InputCanvasState extends State<InputCanvas> {
       if (widget.guessCallBack != null) {
         futurePredictions.then((predictions) {
           var topGuess = predictions.first["index"];
-          widget.guessCallBack!(predictions, topGuess);
+          // prevent number 0
+          if (topGuess <= 9 && topGuess >= 1) {
+            widget.guessCallBack!(predictions, topGuess);
+          }
         });
       }
       if (!currentFocus.hasPrimaryFocus) {

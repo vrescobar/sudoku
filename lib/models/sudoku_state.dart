@@ -33,7 +33,8 @@ class SudokuState with ChangeNotifier {
     reinitialize(difficulty: 0);
   }
 
-  bool get gameOver => isComplete && innerState == SudokuInnerState.win;
+  bool get gameWon => isComplete && innerState == SudokuInnerState.win;
+  bool get gameLost => isComplete && innerState != SudokuInnerState.win;
   bool get paused => innerState == SudokuInnerState.paused;
 
   set paused(bool isPaused) {

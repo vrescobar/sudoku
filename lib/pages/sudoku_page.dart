@@ -143,12 +143,19 @@ class _SudokuPageState extends State<SudokuPage> {
         sudoku.paused ? Icons.play_arrow : Icons.pause,
       ),
     );
-    bool gameOver = sudoku.gameOver;
-    if (gameOver) {
+    if (sudoku.gameWon) {
       setState(() {
         isPaused = true;
       });
     }
+    Widget pageTitle = sudoku.gameWon
+        ? Text('Congratulations you won!',
+            style: TextStyle(color: Colors.green.shade700))
+        : (sudoku.gameLost)
+            ? Text('Some values are wrong!',
+                style: TextStyle(color: Colors.red.shade900))
+            : Text('$difficulty difficulty');
+
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
@@ -156,16 +163,10 @@ class _SudokuPageState extends State<SudokuPage> {
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (gameOver)
-                Text(
-                  'Congratulations you won!',
-                  style: TextStyle(color: Colors.green.shade700),
-                )
-              else
-                Text('$difficulty difficulty'),
+              pageTitle,
               Row(
                 children: [
-                  if (!gameOver) pauseButton,
+                  if (!sudoku.gameWon) pauseButton,
                   Text([hours, minutes, seconds]
                       .map((e) => e.toString().padLeft(2, '0'))
                       .join(':')),
