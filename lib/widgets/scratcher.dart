@@ -1,15 +1,12 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
-import 'package:sudoku/constants.dart';
 import 'package:sudoku/widgets/drawing_painter.dart';
 
 class Scratcher extends StatefulWidget {
   final Widget? child;
   final Function(List<List<Offset>>) onScratchEnd;
   final Duration actionDelay;
-  final Paint? brush;
+  final Paint brush;
   final bool cleanAfter;
 
   const Scratcher({
@@ -17,7 +14,7 @@ class Scratcher extends StatefulWidget {
     this.child,
     required this.onScratchEnd,
     this.actionDelay = const Duration(seconds: 2),
-    this.brush,
+    required this.brush,
     this.cleanAfter = true,
   }) : super(key: key);
 
@@ -31,12 +28,6 @@ class _ScratcherState extends State<Scratcher> {
   Timer? timerTakeAction;
   @override
   Widget build(BuildContext context) {
-    final Paint brush = widget.brush ?? Paint()
-      ..strokeCap = StrokeCap.square
-      ..isAntiAlias = true
-      ..color = Constants.brushBlack
-      ..strokeWidth = Constants.strokeWidth;
-
     return Listener(
       onPointerDown: (details) {
         timerTakeAction?.cancel();
@@ -61,7 +52,7 @@ class _ScratcherState extends State<Scratcher> {
       child: ClipRect(
         child: CustomPaint(
           painter: DrawingPainter(
-            brush: brush,
+            brush: widget.brush,
             lines: lines,
           ),
           child: widget.child,

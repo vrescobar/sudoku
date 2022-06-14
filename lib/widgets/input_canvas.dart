@@ -56,6 +56,11 @@ class _InputCanvasState extends State<InputCanvas> {
         onScratchEnd: checkPattern,
         actionDelay: widget.waitBeforeDetection,
         cleanAfter: widget.cleanAfter,
+        brush: Paint()
+          ..strokeCap = StrokeCap.round
+          ..isAntiAlias = true
+          ..color = Colors.black
+          ..strokeWidth = 2.0,
         child: SizedBox(
           width: Constants.imageSize,
           height: Constants.imageSize,

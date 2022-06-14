@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-const bool _kIsAntiAlias = true;
 const double ratioDivisor = 4.0;
 
 class Constants {
@@ -13,21 +12,3 @@ class Constants {
   static int mnistImageSize = 20;
   static int mnistCanvas = 28;
 }
-
-final Paint kDrawingPaint = Paint()
-  ..strokeCap = StrokeCap.square
-  ..isAntiAlias = _kIsAntiAlias
-  ..color = Constants.brushBlack
-  ..strokeWidth = Constants.strokeWidth;
-
-final Paint kWhitePaint = Paint()
-  ..strokeCap = StrokeCap.square
-  ..isAntiAlias = _kIsAntiAlias
-  ..color = Constants.brushWhite
-  ..strokeWidth = Constants.strokeWidth;
-
-final Paint drawingPaintbrush = Paint()
-  ..strokeCap = StrokeCap.square
-  ..isAntiAlias = _kIsAntiAlias
-  ..color = Constants.brushBlack
-  ..strokeWidth = Constants.strokeWidth;
