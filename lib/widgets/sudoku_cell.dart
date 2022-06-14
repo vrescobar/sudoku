@@ -20,13 +20,15 @@ class SudokuCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final CellState cs = sudokuBoard.values[x][y];
-    const TextStyle givenCellTextStyle = TextStyle(fontSize: 20.0);
+    const TextStyle givenCellTextStyle =
+        TextStyle(fontSize: 20.0, fontWeight: FontWeight.w300);
     final defaultGuessTextStyle = TextStyle(
-        fontSize: 20.0,
-        color: Colors.blueGrey.shade500,
-        fontStyle: FontStyle.italic);
-    TextStyle wrongCellTextStyle = const TextStyle(
-        fontSize: 20.0, color: Colors.red, fontStyle: FontStyle.italic);
+      fontFamily: "IndieFlower",
+      color: Colors.blueGrey.shade500,
+      fontSize: 30.0,
+    );
+    TextStyle wrongCellTextStyle =
+        defaultGuessTextStyle.copyWith(color: Colors.red);
     Widget cellContent = Container();
 
     if (cs.css == DisplayedState.empty) {
