@@ -31,6 +31,8 @@ class SudokuState with ChangeNotifier {
 
   SudokuState();
 
+  int lastFocusX = 0;
+  int lastFocusY = 0;
   bool endGame = true;
 
   bool get gameWon => isComplete && innerState == SudokuInnerState.win;
@@ -44,6 +46,12 @@ class SudokuState with ChangeNotifier {
           isPaused ? SudokuInnerState.paused : SudokuInnerState.started;
     }
     notifyListeners();
+  }
+
+  bool hasFocus(int x, int y) => lastFocusX == x && lastFocusY == y;
+  _setFocus(x, y) {
+    lastFocusX = x;
+    lastFocusY = y;
   }
 
   double scaleFactor = 1.0;
@@ -71,6 +79,7 @@ class SudokuState with ChangeNotifier {
   removeGuess(x, y) {
     if (innerState == SudokuInnerState.started &&
         values[x][y].css != DisplayedState.given) {
+      _setFocus(x, y);
       values[x][y].css = DisplayedState.empty;
       values[x][y].guess = null;
       notifyListeners();
@@ -107,6 +116,7 @@ class SudokuState with ChangeNotifier {
   guessValue(int value, x, y) {
     if (innerState == SudokuInnerState.started &&
         values[x][y].css != DisplayedState.given) {
+      _setFocus(x, y);
       values[x][y].addGuess(value);
       _updateComplete();
       notifyListeners();
@@ -115,6 +125,8 @@ class SudokuState with ChangeNotifier {
 
   _reinitialize({int? difficulty = 0}) {
     innerState = SudokuInnerState.started;
+    lastFocusX = 0;
+    lastFocusY = 0;
     values = [];
     for (int x = 0; x < 9; x++) {
       values.add(<CellState>[]);

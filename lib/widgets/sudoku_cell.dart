@@ -32,15 +32,18 @@ class SudokuCell extends StatelessWidget {
     Widget cellContent = Container();
 
     if (cs.css == DisplayedState.empty) {
-      cellContent = InputCanvas(
-        context,
-        waitBeforeDetection: const Duration(seconds: 1),
-        guessCallBack: (_, __, int guess) {
-          if (kDebugMode) {
-            print('Sudoku ${x + 1}:${y + 1} guess $guess');
-          }
-          sudokuBoard.guessValue(guess, x, y);
-        },
+      cellContent = Container(
+        color: sudokuBoard.hasFocus(x, y) ? Colors.amber.shade50 : null,
+        child: InputCanvas(
+          context,
+          waitBeforeDetection: const Duration(seconds: 1),
+          guessCallBack: (_, __, int guess) {
+            if (kDebugMode) {
+              print('Sudoku ${x + 1}:${y + 1} guess $guess');
+            }
+            sudokuBoard.guessValue(guess, x, y);
+          },
+        ),
       );
     } else if (cs.css == DisplayedState.given) {
       cellContent = Text(
@@ -51,22 +54,25 @@ class SudokuCell extends StatelessWidget {
       var style = (sudokuBoard.gameLost && cs.guess != cs.num)
           ? wrongCellTextStyle
           : defaultGuessTextStyle;
-      cellContent = Scratcher(
-        onScratchEnd: (_) => sudokuBoard.removeGuess(x, y),
-        actionDelay: const Duration(milliseconds: 300),
-        cleanAfter: false,
-        brush: Paint()
-          ..strokeCap = StrokeCap.round
-          ..isAntiAlias = true
-          ..color = Colors.red.shade300
-          ..strokeWidth = 2.0,
-        child: SizedBox(
-          width: Constants.imageSize,
-          height: Constants.imageSize,
-          child: Center(
-            child: Text(
-              (cs.guess ?? cs.num).toString(),
-              style: style,
+      cellContent = Container(
+        color: sudokuBoard.hasFocus(x, y) ? Colors.amber.shade50 : null,
+        child: Scratcher(
+          onScratchEnd: (_) => sudokuBoard.removeGuess(x, y),
+          actionDelay: const Duration(milliseconds: 300),
+          cleanAfter: false,
+          brush: Paint()
+            ..strokeCap = StrokeCap.round
+            ..isAntiAlias = true
+            ..color = Colors.red.shade300
+            ..strokeWidth = 2.0,
+          child: SizedBox(
+            width: Constants.imageSize,
+            height: Constants.imageSize,
+            child: Center(
+              child: Text(
+                (cs.guess ?? cs.num).toString(),
+                style: style..copyWith(backgroundColor: Colors.transparent),
+              ),
             ),
           ),
         ),
