@@ -36,13 +36,15 @@ class MyApp extends StatelessWidget {
 class DifficultyPage extends StatelessWidget {
   const DifficultyPage({Key? key}) : super(key: key);
 
-  start(context, int num) {
-    return () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => SudokuPage(difficulty: num),
-          ),
-        );
+  start(context, Difficulty d) {
+    Provider.of<SudokuState>(context, listen: false)
+        .reinitialize(difficulty: d);
+    return Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SudokuPage(difficulty: d),
+      ),
+    );
   }
 
   @override
@@ -67,11 +69,18 @@ class DifficultyPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text('Select your difficulty'),
-            TextButton(onPressed: start(context, 0), child: const Text("Easy")),
             TextButton(
-                onPressed: start(context, 1), child: const Text("Medium")),
+                onPressed: () => start(context, Difficulty.beginner),
+                child: const Text("Easy")),
             TextButton(
-                onPressed: start(context, 2), child: const Text("Difficult")),
+                onPressed: () => start(context, Difficulty.easy),
+                child: const Text("Medium")),
+            TextButton(
+                onPressed: () => start(context, Difficulty.medium),
+                child: const Text("Difficult")),
+            TextButton(
+                onPressed: () => start(context, Difficulty.difficult),
+                child: const Text("Expert")),
           ],
         ),
       ),

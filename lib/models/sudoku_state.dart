@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sudoku_solver_generator/sudoku_solver_generator.dart';
 
 enum DisplayedState { empty, given, guessed }
+
+enum Difficulty { beginner, easy, medium, difficult }
 
 class CellState {
   final int num;
@@ -26,18 +30,27 @@ class CellState {
 enum SudokuInnerState { started, paused, win }
 
 class SudokuState with ChangeNotifier {
-  late List<List<CellState>> values;
+  late List<List<CellState>> _values;
   SudokuInnerState innerState = SudokuInnerState.started;
 
   SudokuState();
 
-  int lastFocusX = 0;
-  int lastFocusY = 0;
+  int lastFocusX = 10;
+  int lastFocusY = 10;
   bool endGame = true;
 
-  bool get gameWon => isComplete && innerState == SudokuInnerState.win;
-  bool get gameLost => isComplete && innerState != SudokuInnerState.win;
+  bool get gameWon => SudokuUtilities.isSolved(values);
+  bool get gameLost => isComplete && !SudokuUtilities.isSolved(values);
   bool get paused => innerState == SudokuInnerState.paused;
+
+  List<List<int>> get values {
+    List<List<int>> vals = [];
+    for (int x = 0; x < 9; x++) {
+      vals.add(List<int>.generate(
+          9, (y) => _values[x][y].guess ?? _values[x][y].num));
+    }
+    return vals;
+  }
 
   set paused(bool isPaused) {
     if (innerState == SudokuInnerState.paused ||
@@ -72,22 +85,22 @@ class SudokuState with ChangeNotifier {
   }
 
   showValue(x, y) {
-    values[x][y].showValue();
+    _values[x][y].showValue();
     notifyListeners();
   }
 
   removeGuess(x, y) {
     if (innerState == SudokuInnerState.started &&
-        values[x][y].css != DisplayedState.given) {
+        _values[x][y].css != DisplayedState.given) {
       _setFocus(x, y);
-      values[x][y].css = DisplayedState.empty;
-      values[x][y].guess = null;
+      _values[x][y].css = DisplayedState.empty;
+      _values[x][y].guess = null;
       notifyListeners();
     }
   }
 
   bool get isComplete {
-    return values.fold(
+    return _values.fold(
         true,
         (bool colPrevValue, rows) =>
             colPrevValue &&
@@ -98,7 +111,7 @@ class SudokuState with ChangeNotifier {
   }
 
   void _updateComplete() {
-    bool won = values.fold(
+    bool won = _values.fold(
         true,
         (bool colPrevValue, rows) =>
             colPrevValue &&
@@ -115,33 +128,68 @@ class SudokuState with ChangeNotifier {
 
   guessValue(int value, x, y) {
     if (innerState == SudokuInnerState.started &&
-        values[x][y].css != DisplayedState.given) {
+        _values[x][y].css != DisplayedState.given) {
       _setFocus(x, y);
-      values[x][y].addGuess(value);
+      _values[x][y].addGuess(value);
       _updateComplete();
       notifyListeners();
     }
   }
 
-  _reinitialize({int? difficulty = 0}) {
+  reinitialize({required Difficulty difficulty}) {
     innerState = SudokuInnerState.started;
-    lastFocusX = 0;
-    lastFocusY = 0;
-    values = [];
+    lastFocusX = 10;
+    lastFocusY = 10;
+    _values = [];
+
+    List<List<int>> sudoku;
+    switch (difficulty) {
+      case Difficulty.beginner:
+        sudoku =
+            SudokuGenerator(emptySquares: 18, uniqueSolution: true).newSudoku;
+        break;
+      case Difficulty.easy:
+        sudoku =
+            SudokuGenerator(emptySquares: 27, uniqueSolution: true).newSudoku;
+        break;
+      case Difficulty.medium:
+        sudoku =
+            SudokuGenerator(emptySquares: 36, uniqueSolution: true).newSudoku;
+        break;
+      case Difficulty.difficult:
+        sudoku =
+            SudokuGenerator(emptySquares: 54, uniqueSolution: true).newSudoku;
+        break;
+    }
+
+    if (kDebugMode) {
+      print("Difficulty selected: $difficulty");
+      SudokuUtilities.printSudoku(sudoku);
+    }
     for (int x = 0; x < 9; x++) {
-      values.add(<CellState>[]);
+      _values.add(<CellState>[]);
       for (var y = 0; y < 9; y++) {
-        values[x].add(CellState(x + 1, DisplayedState.given));
+        int value = sudoku[x][y];
+        _values[x].add(CellState(value, DisplayedState.given));
+        if (value == 0) {
+          _values[x][y].css = DisplayedState.empty;
+        }
       }
     }
-    for (int x = 0; x < 9; x++) {
-      var y = 4;
-      values[x][y].css = DisplayedState.empty;
-    }
+
+    // for (int x = 0; x < 9; x++) {
+    //   values.add(<CellState>[]);
+    //   for (var y = 0; y < 9; y++) {
+    //     values[x].add(CellState(x + 1, DisplayedState.given));
+    //   }
+    // }
+    // for (int x = 0; x < 9; x++) {
+    //   var y = 4;
+    //   values[x][y].css = DisplayedState.empty;
+    // }
   }
 
-  void newGame({required int difficulty}) {
-    endGame = false;
-    _reinitialize(difficulty: difficulty);
+  CellState cellState(int x, int y) {
+    return _values[x][y];
   }
 }

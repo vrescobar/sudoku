@@ -19,7 +19,7 @@ class SudokuCell extends StatelessWidget {
       : super(key: key);
   @override
   Widget build(BuildContext context) {
-    final CellState cs = sudokuBoard.values[x][y];
+    final CellState cs = sudokuBoard.cellState(x, y);
     const TextStyle givenCellTextStyle =
         TextStyle(fontSize: 20.0, fontWeight: FontWeight.w300);
     final defaultGuessTextStyle = TextStyle(

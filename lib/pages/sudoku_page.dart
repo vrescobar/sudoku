@@ -9,7 +9,7 @@ import 'package:sudoku/widgets/sudoku.dart';
 import 'package:sudoku/models/sudoku_state.dart';
 
 class SudokuPage extends StatefulWidget {
-  final int difficulty;
+  final Difficulty difficulty;
 
   const SudokuPage({Key? key, required this.difficulty}) : super(key: key);
 
@@ -130,15 +130,24 @@ class _SudokuPageState extends State<SudokuPage> {
 
   @override
   Widget build(BuildContext context) {
-    final String difficulty = widget.difficulty == 0
-        ? "Easy"
-        : widget.difficulty == 1
-            ? "Medium"
-            : "Hard";
-    var sudoku = Provider.of<SudokuState>(context);
-    if (sudoku.endGame) {
-      sudoku.newGame(difficulty: widget.difficulty);
+    String difficulty;
+    switch (widget.difficulty) {
+      case Difficulty.beginner:
+        difficulty = "Easy";
+        break;
+      case Difficulty.easy:
+        difficulty = "Medium";
+        break;
+      case Difficulty.medium:
+        difficulty = "Hard";
+        break;
+      case Difficulty.difficult:
+        difficulty = "Expert";
+        break;
     }
+
+    var sudoku = Provider.of<SudokuState>(context);
+
     var pauseButton = IconButton(
       iconSize: 35,
       onPressed: () {
@@ -166,7 +175,7 @@ class _SudokuPageState extends State<SudokuPage> {
         : (sudoku.gameLost)
             ? Text('Some values are wrong!',
                 style: TextStyle(color: Colors.red.shade900))
-            : Text('$difficulty difficulty');
+            : Text('$difficulty game');
 
     return WillPopScope(
       onWillPop: _onWillPop,
