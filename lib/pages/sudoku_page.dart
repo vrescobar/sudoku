@@ -55,6 +55,12 @@ class _SudokuPageState extends State<SudokuPage> {
       blurrGame = true;
       isPaused = true;
     });
+    var sudoku = Provider.of<SudokuState>(context, listen: false);
+    if (sudoku.gameWon) {
+      sudoku.endGame = true;
+      Navigator.of(context).pop(true);
+      return true;
+    }
     return (await showDialog(
           context: context,
           builder: (context) => AlertDialog(
@@ -74,8 +80,7 @@ class _SudokuPageState extends State<SudokuPage> {
               ),
               TextButton(
                 onPressed: () {
-                  Provider.of<SudokuState>(context, listen: false).endGame =
-                      true;
+                  sudoku.endGame = true;
                   Navigator.of(context).pop(true);
                 },
                 child: const Text('Exit'),
@@ -133,16 +138,16 @@ class _SudokuPageState extends State<SudokuPage> {
     String difficulty;
     switch (widget.difficulty) {
       case Difficulty.beginner:
-        difficulty = "Easy";
+        difficulty = "Ridiculous Easy, a testing";
         break;
       case Difficulty.easy:
-        difficulty = "Medium";
+        difficulty = "Easy";
         break;
       case Difficulty.medium:
-        difficulty = "Hard";
+        difficulty = "Medium";
         break;
       case Difficulty.difficult:
-        difficulty = "Expert";
+        difficulty = "Hard";
         break;
     }
 

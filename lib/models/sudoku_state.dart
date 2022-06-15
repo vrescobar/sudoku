@@ -146,7 +146,7 @@ class SudokuState with ChangeNotifier {
     switch (difficulty) {
       case Difficulty.beginner:
         sudoku =
-            SudokuGenerator(emptySquares: 18, uniqueSolution: true).newSudoku;
+            SudokuGenerator(emptySquares: 3, uniqueSolution: true).newSudoku;
         break;
       case Difficulty.easy:
         sudoku =
