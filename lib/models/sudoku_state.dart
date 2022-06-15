@@ -6,6 +6,8 @@ enum DisplayedState { empty, given, guessed }
 
 enum Difficulty { beginner, easy, medium, difficult }
 
+enum SudokuInnerState { started, paused, win }
+
 class CellState {
   final int num;
   DisplayedState css;
@@ -27,8 +29,6 @@ class CellState {
   }
 }
 
-enum SudokuInnerState { started, paused, win }
-
 class SudokuState with ChangeNotifier {
   late List<List<CellState>> _values;
   SudokuInnerState innerState = SudokuInnerState.started;
@@ -39,8 +39,8 @@ class SudokuState with ChangeNotifier {
   int lastFocusY = 10;
   bool endGame = true;
 
-  bool get gameWon => SudokuUtilities.isSolved(values);
-  bool get gameLost => isComplete && !SudokuUtilities.isSolved(values);
+  bool get gameWon => isComplete && innerState == SudokuInnerState.win;
+  bool get gameLost => isComplete && innerState != SudokuInnerState.win;
   bool get paused => innerState == SudokuInnerState.paused;
 
   List<List<int>> get values {
@@ -162,6 +162,7 @@ class SudokuState with ChangeNotifier {
         break;
     }
 
+    var solutions = SudokuSolver.solve(sudoku);
     if (kDebugMode) {
       print("Difficulty selected: $difficulty");
       SudokuUtilities.printSudoku(sudoku);
@@ -170,23 +171,14 @@ class SudokuState with ChangeNotifier {
       _values.add(<CellState>[]);
       for (var y = 0; y < 9; y++) {
         int value = sudoku[x][y];
-        _values[x].add(CellState(value, DisplayedState.given));
+        var state = DisplayedState.given;
         if (value == 0) {
-          _values[x][y].css = DisplayedState.empty;
+          value = solutions[x][y];
+          state = DisplayedState.empty;
         }
+        _values[x].add(CellState(value, state));
       }
     }
-
-    // for (int x = 0; x < 9; x++) {
-    //   values.add(<CellState>[]);
-    //   for (var y = 0; y < 9; y++) {
-    //     values[x].add(CellState(x + 1, DisplayedState.given));
-    //   }
-    // }
-    // for (int x = 0; x < 9; x++) {
-    //   var y = 4;
-    //   values[x][y].css = DisplayedState.empty;
-    // }
   }
 
   CellState cellState(int x, int y) {
