@@ -2,26 +2,24 @@ import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
-import 'package:tflite/tflite.dart';
 
 class Recognizer {
   static final Recognizer _singleton = Recognizer._internal();
   factory Recognizer() {
-    loadModel();
     return _singleton;
   }
   Recognizer._internal();
 
-  static Future loadModel() async {
-    await Tflite.loadModel(
-      model: "assets/converted_mnist_model.tflite",
-      labels: "assets/labels.txt",
-    );
+  final String modelName = 'assets/converted_mnist_model';
+  final String labelsName = 'assets/labels.csv';
+
+  Future loadModel() async {
+    // TODO: load model
   }
 
-  dispose() {
-    Tflite.close();
-  }
+  // dispose() {
+  //   customModel?.
+  // }
 
   Future<List<dynamic>> recognize(Picture picture) async {
     Uint8List bytes = await imageToByteListUint8(picture);
@@ -29,7 +27,12 @@ class Recognizer {
   }
 
   Future<List<dynamic>?> _predict(Uint8List bytes) {
-    return Tflite.runModelOnBinary(binary: bytes);
+    // print('the model is loaded: ${model.hashCode}');
+    // File image; //TODO: recognition
+    // String? prediction = await model?.getImagePrediction(image, 224, 224, "assets/labels/labels.csv");
+    // return Future.value([prediction ?? ""]);
+    return Future.value([]);
+    // return Tflite.runModelOnBinary(binary: bytes);
   }
 
   Future<Uint8List> imageToByteListUint8(Picture pic) async {
@@ -75,32 +78,6 @@ class Recognizer {
     for (var line in lines) {
       canvas.drawPoints(PointMode.lines, line, _strokePaint);
     }
-
-    /*
-    // Now let's Center the image
-    final recorder2 = PictureRecorder();
-
-    double offsetXY = (Constants.mnistCanvas - Constants.mnistImageSize) *
-        rationCanvasToMNISTCanvas;
-
-    var image = await recorder
-        .endRecording()
-        .toImage(Constants.imageSize.toInt(), Constants.imageSize.toInt());
-
-    final canvas2 = Canvas(
-        recorder2,
-        Rect.fromPoints(
-          Offset.zero,
-          Offset(Constants.imageSize, Constants.imageSize),
-        ))
-      ..scale(rationCanvasToMNISTCanvas)
-      ..drawRect(Rect.fromLTWH(0, 0, Constants.imageSize, Constants.imageSize),
-          _backgroundPaint);
-
-    canvas2.drawImage(image, Offset(8, 8), _strokePaint);
-
-    return recorder2.endRecording();
-    */
     return recorder.endRecording();
   }
 }
