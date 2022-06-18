@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
+import 'package:webview_flutter/src/webview.dart';
 
 class Recognizer {
   static final Recognizer _singleton = Recognizer._internal();
@@ -12,26 +13,46 @@ class Recognizer {
 
   final String modelName = 'assets/converted_mnist_model';
   final String labelsName = 'assets/labels.csv';
+  WebViewController? webViewController;
 
   Future loadModel() async {
-    // TODO: load model
+    // TODO
   }
 
-  // dispose() {
-  //   customModel?.
+  // Future<String> loadJS(String js) async {
+  //   // ignore: prefer_function_declarations_over_variables
+
+  //   var a = flutterWebViewPlugin.onStateChanged.listen((viewState) async {
+  //     if (viewState.type == WebViewState.finishLoad) {
+  //       String reply =
+  //           (await flutterWebViewPlugin.evalJavascript(js)) ?? "loaded";
+  //       return Future.value(reply);
+  //     }
+  //     // ignore: void_checks
+  //     return Future.value("not loaded");
+  //   });
+  //   return a.asFuture();
   // }
+
+  dispose() {
+    // flutterWebviewPlugin.close();
+  }
 
   Future<List<dynamic>> recognize(Picture picture) async {
     Uint8List bytes = await imageToByteListUint8(picture);
     return (await _predict(bytes)) ?? [];
   }
 
-  Future<List<dynamic>?> _predict(Uint8List bytes) {
+  Future<List<dynamic>?> _predict(Uint8List bytes) async {
     // print('the model is loaded: ${model.hashCode}');
     // File image; //TODO: recognition
     // String? prediction = await model?.getImagePrediction(image, 224, 224, "assets/labels/labels.csv");
     // return Future.value([prediction ?? ""]);
-    return Future.value([]);
+    String? maybeResult = await webViewController
+        ?.runJavascriptReturningResult('window.hello("${bytes.length}");');
+    int result = int.tryParse(maybeResult ?? "9") ?? 0;
+    var a = {"confidence": 100.0, "predictions": result, "index": result};
+    return Future.value([a]);
     // return Tflite.runModelOnBinary(binary: bytes);
   }
 

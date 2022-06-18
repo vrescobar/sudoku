@@ -1,10 +1,14 @@
+// ignore_for_file: prefer_collection_literals
+
 import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
 import 'package:sudoku/constants.dart';
 import 'package:sudoku/widgets/charbart_prediction.dart';
 import 'package:sudoku/widgets/input_canvas.dart';
+import 'package:sudoku/widgets/webview_example.dart';
 
 class RecognizerTestPage extends StatefulWidget {
   const RecognizerTestPage({Key? key}) : super(key: key);
@@ -17,6 +21,7 @@ class _RecognizerTestPageState extends State<RecognizerTestPage> {
   List<dynamic> predictions = [];
   Image? computerView;
   final duration = const Duration(seconds: 5);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -25,6 +30,14 @@ class _RecognizerTestPageState extends State<RecognizerTestPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
+          const Visibility(
+            visible: true,
+            child: SizedBox(
+              height: 1,
+              width: 1,
+              child: WebViewExample(),
+            ),
+          ),
           Expanded(
             flex: 1,
             child: Container(
