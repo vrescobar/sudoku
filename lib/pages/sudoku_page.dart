@@ -138,7 +138,7 @@ class _SudokuPageState extends State<SudokuPage> {
     String difficulty;
     switch (widget.difficulty) {
       case Difficulty.beginner:
-        difficulty = "Ridiculous Easy, a testing";
+        difficulty = "Debug";
         break;
       case Difficulty.easy:
         difficulty = "Easy";
@@ -152,7 +152,6 @@ class _SudokuPageState extends State<SudokuPage> {
     }
 
     var sudoku = Provider.of<SudokuState>(context);
-
     var pauseButton = IconButton(
       iconSize: 35,
       onPressed: () {

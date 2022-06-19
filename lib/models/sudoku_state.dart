@@ -136,13 +136,16 @@ class SudokuState with ChangeNotifier {
     }
   }
 
-  reinitialize({required Difficulty difficulty}) {
+  reinitialize(context, {required Difficulty difficulty}) {
     innerState = SudokuInnerState.started;
     lastFocusX = 10;
     lastFocusY = 10;
     _values = [];
-
     List<List<int>> sudoku;
+
+    if (MediaQuery.of(context).size.width <= 600) {
+      scaleFactor = MediaQuery.of(context).size.width / 600;
+    }
     switch (difficulty) {
       case Difficulty.beginner:
         sudoku =
