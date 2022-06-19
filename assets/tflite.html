@@ -1,10 +1,61 @@
 <html>
 
     <head>
-        <script type="text/javascript" src="tflite-loader.js">
-        </script>
+
     </head>
 
-    <body></body>
+    <body>
+        <h1>hi</h1>
+        <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@2.7.0/dist/tf.min.js"></script>
+        </head>
+
+        <script src="input.js"></script>
+        <script type="text/javascript" src="./tflite-loader.js"></script>
+        <script type="text/javascript">
+            console.log("hi");
+
+            function doPrediction(model, data, testDataSize = 500) {
+                const IMAGE_WIDTH = 28;
+                const IMAGE_HEIGHT = 28;
+                const testData = data.nextTestBatch(testDataSize);
+                const testxs = testData.xs.reshape([testDataSize, IMAGE_WIDTH, IMAGE_HEIGHT, 1]);
+                const labels = testData.labels.argMax(-1);
+                const preds = model.predict(testxs).argMax(-1);
+
+                testxs.dispose();
+                return [preds, labels];
+            }
+
+            var model = null;
+            function getModel() {
+                if (model === null) {
+                    return tflite.loadTFLiteModel("converted_mnist_model.tflite").then((m) => {
+                        m = model;
+                        console.log("model loaded");
+                        return m;
+                    });
+                }
+                else {
+                    return model;
+                }
+                const outputTensor = tf.tidy(() => {
+                    // Get pixels data from an image.
+                    const img = tf.browser.fromPixels(document.querySelector('img'));
+                    // Normalize (might also do resize here if necessary).
+                    const input = tf.sub(tf.div(tf.expandDims(img), 127.5), 1);
+                    // Run the inference.
+                    let outputTensor = tfliteModel.predict(input);
+                    // De-normalize the result.
+                    return tf.mul(tf.add(outputTensor, 1), 127.5)
+                });
+                console.log(outputTensor);
+            }
+
+
+
+            getModel();
+
+        </script>
+    </body>
 
 </html>

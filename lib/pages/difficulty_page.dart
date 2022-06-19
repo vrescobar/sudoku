@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:sudoku/models/sudoku_state.dart';
 import 'package:sudoku/pages/recognizer_test_page.dart';
 import 'package:sudoku/pages/sudoku_page.dart';
+import 'package:sudoku/widgets/webview_tfl.dart';
 
 class DifficultyPage extends StatelessWidget {
   const DifficultyPage({Key? key}) : super(key: key);
@@ -30,7 +31,8 @@ class DifficultyPage extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const RecognizerTestPage(),
+                      builder: (context) =>
+                          const WebViewTFLite(child: RecognizerTestPage()),
                     ),
                   );
                 },
