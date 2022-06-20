@@ -1,22 +1,9 @@
 var model = null;
 if (typeof (Print) == "undefined") {
+    // we operate at a browser
     Print = { postMessage: console.log }
 } else {
     // we operate at android's webview
-    // fetch = function (url) {
-    //     return new Promise(function (resolve, reject) {
-    //         var xhr = new XMLHttpRequest
-    //         xhr.onload = function () {
-    //             resolve(new Response(xhr.response, { status: xhr.status }))
-    //         }
-    //         xhr.onerror = function () {
-    //             reject(new TypeError('Local request failed'))
-    //         }
-    //         xhr.open('GET', url)
-    //         xhr.responseType = "arraybuffer";
-    //         xhr.send(null)
-    //     })
-    // };
 }
 
 async function getModel() {
@@ -33,14 +20,15 @@ getModel().then((m) => {
     model = m;
 });
 
+Print.postMessage("it worked, I am in initialized!");
 
 function predict(input) {
     Print.postMessage("predict input: " + input);
     var tensor = tf.tensor4d(JSON.parse(input), [4, 28, 28, 1]);
     var p = model.predict(tensor);
-    var r = JSON.stringify(Array.from(p.argMax(1).dataSync())[0]);
+    var r = Array.from(p.argMax(1).dataSync());
     Print.postMessage("predict response: " + r);
-    return r;
+    return JSON.stringify(r[0]);
 }
 
 window.predict = predict;

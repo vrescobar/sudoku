@@ -3,8 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
-import 'package:webview_flutter/webview_flutter.dart';
-// import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_plus/webview_flutter_plus.dart';
 
 class Recognizer {
   static final Recognizer _singleton = Recognizer._internal();
@@ -15,7 +14,7 @@ class Recognizer {
 
   final String modelName = 'assets/converted_mnist_model';
   final String labelsName = 'assets/labels.csv';
-  WebViewController? webViewController;
+  WebViewPlusController? webViewPlusController;
 
   Future<List<dynamic>> recognize(Picture picture) async {
     Uint8List bytes = await imageToByteListUint8(picture);
@@ -26,8 +25,9 @@ class Recognizer {
     if (kDebugMode) {
       print("New prediction sent");
     }
-    String? maybeResult = await webViewController?.runJavascriptReturningResult(
-        'window.predict("${bytes.toList().toString()}");');
+    String? maybeResult = await webViewPlusController?.webViewController
+        .runJavascriptReturningResult(
+            'window.predict("${bytes.toList().toString()}");');
     if (kDebugMode) {
       print("Got a prediction back: $maybeResult");
     }
