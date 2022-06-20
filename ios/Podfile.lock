@@ -1,30 +1,21 @@
 PODS:
   - Flutter (1.0.0)
-  - TensorFlowLiteC (2.9.1):
-    - TensorFlowLiteC/Core (= 2.9.1)
-  - TensorFlowLiteC/Core (2.9.1)
-  - tflite (1.1.2):
+  - webview_flutter_wkwebview (0.0.1):
     - Flutter
-    - TensorFlowLiteC
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
-  - tflite (from `.symlinks/plugins/tflite/ios`)
-
-SPEC REPOS:
-  trunk:
-    - TensorFlowLiteC
+  - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/ios`)
 
 EXTERNAL SOURCES:
   Flutter:
     :path: Flutter
-  tflite:
-    :path: ".symlinks/plugins/tflite/ios"
+  webview_flutter_wkwebview:
+    :path: ".symlinks/plugins/webview_flutter_wkwebview/ios"
 
 SPEC CHECKSUMS:
   Flutter: 50d75fe2f02b26cc09d224853bb45737f8b3214a
-  TensorFlowLiteC: 0a765860195fae345ca7398e33b07c80104c4b61
-  tflite: 7acd11db0915e2d90ab90474413068568eb605f0
+  webview_flutter_wkwebview: b7e70ef1ddded7e69c796c7390ee74180182971f
 
 PODFILE CHECKSUM: 8e679eca47255a8ca8067c4c67aab20e64cb974d
 

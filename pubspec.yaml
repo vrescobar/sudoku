@@ -67,6 +67,7 @@ flutter:
     - assets/converted_mnist_model.tflite
     - assets/tflite.html
     - assets/tflite-loader.js
+    - assets/tf.min.js
     - assets/labels.txt
 
   # An image asset can refer to one or more resolution-specific "variants", see

@@ -28,8 +28,8 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.blue,
       ),
       home: const DifficultyPage(),
-      debugShowCheckedModeBanner: kDebugMode,
       //const RecognizerTestPage(), // const DifficultyPage(), // const SudokuPage(difficulty: 0), //
+      debugShowCheckedModeBanner: kDebugMode,
     );
   }
 }

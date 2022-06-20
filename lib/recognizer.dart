@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 // import 'package:webview_flutter/webview_flutter.dart';
 
 class Recognizer {
@@ -13,15 +15,7 @@ class Recognizer {
 
   final String modelName = 'assets/converted_mnist_model';
   final String labelsName = 'assets/labels.csv';
-  // WebViewController? webViewController;
-
-  Future loadModel() async {
-    // TODO
-  }
-
-  dispose() {
-    // flutterWebviewPlugin.close();
-  }
+  WebViewController? webViewController;
 
   Future<List<dynamic>> recognize(Picture picture) async {
     Uint8List bytes = await imageToByteListUint8(picture);
@@ -29,17 +23,17 @@ class Recognizer {
   }
 
   Future<List<dynamic>?> _predict(Uint8List bytes) async {
-    // print('the model is loaded: ${model.hashCode}');
-    // File image; //TODO: recognition
-    // String? prediction = await model?.getImagePrediction(image, 224, 224, "assets/labels/labels.csv");
-    // return Future.value([prediction ?? ""]);
-    print("${bytes.toList().toString()}");
-    // String? maybeResult = await webViewController
-    //     ?.runJavascriptReturningResult('window.hello("${bytes.length}");');
-    // int result = int.tryParse(maybeResult ?? "9") ?? 0;
-    // var a = {"confidence": 100.0, "predictions": result, "index": result};
-    return Future.value([]);
-    // return Tflite.runModelOnBinary(binary: bytes);
+    if (kDebugMode) {
+      print("New prediction sent");
+    }
+    String? maybeResult = await webViewController?.runJavascriptReturningResult(
+        'window.predict("${bytes.toList().toString()}");');
+    if (kDebugMode) {
+      print("Got a prediction back: $maybeResult");
+    }
+    int intResult = int.tryParse(maybeResult ?? "0") ?? 0;
+    var a = {"confidence": 100.0, "predictions": intResult, "index": intResult};
+    return Future.value([a]);
   }
 
   Future<Uint8List> imageToByteListUint8(Picture pic) async {
