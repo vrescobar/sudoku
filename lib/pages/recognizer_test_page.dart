@@ -45,8 +45,9 @@ class _RecognizerTestPageState extends State<RecognizerTestPage> {
               ),
             ),
           ),
-          if (computerView != null)
-            Container(
+          Visibility(
+            visible: computerView != null,
+            child: Container(
               decoration: BoxDecoration(
                 border: Border.all(
                     width: 3.0,
@@ -59,9 +60,11 @@ class _RecognizerTestPageState extends State<RecognizerTestPage> {
                 height: Constants.imageSize,
                 child: computerView,
               ),
-            )
-          else
-            InputCanvas(
+            ),
+          ),
+          Visibility(
+            visible: computerView == null,
+            child: InputCanvas(
               context,
               cleanAfter: true,
               waitBeforeDetection: const Duration(seconds: 3),
@@ -89,6 +92,7 @@ class _RecognizerTestPageState extends State<RecognizerTestPage> {
                 });
               },
             ),
+          ),
           CharBarPrediction(predictions: predictions),
         ],
       ),

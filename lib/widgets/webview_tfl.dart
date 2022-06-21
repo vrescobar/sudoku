@@ -1,8 +1,7 @@
 import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:sudoku/recognizer.dart';
+import 'package:sudoku/recognizer/recognizer.dart';
 import 'package:webview_flutter_plus/webview_flutter_plus.dart';
 
 class WebViewTFLite extends StatefulWidget {
@@ -14,7 +13,7 @@ class WebViewTFLite extends StatefulWidget {
 }
 
 class _WebViewTFLiteState extends State<WebViewTFLite> {
-  final Recognizer rec = Recognizer();
+  final Recognizer rec = Recognizer.instance;
 
   Widget? webWidget;
 
@@ -28,7 +27,7 @@ class _WebViewTFLiteState extends State<WebViewTFLite> {
     super.initState();
 
     // Enable virtual display.
-    if (Platform.isAndroid || Platform.isIOS) {
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       if (Platform.isAndroid) {
         WebViewPlus.platform = AndroidWebView();
       } else {
@@ -38,10 +37,8 @@ class _WebViewTFLiteState extends State<WebViewTFLite> {
         initialUrl: "",
         onWebViewCreated: (WebViewPlusController controller) async {
           await controller.loadUrl("assets/tflite.html");
-          // await controller.loadFlutterAsset("assets/tf.min.js");
-          // await controller.loadFlutterAsset("assets/tflite-loader.js");
 
-          rec.webViewPlusController = controller;
+          rec.controller = controller;
           if (kDebugMode) {
             print("Javascript engine initialized");
           }

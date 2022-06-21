@@ -1,39 +1,28 @@
 import 'dart:typed_data';
 import 'dart:ui';
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
-import 'package:webview_flutter_plus/webview_flutter_plus.dart';
 
-class Recognizer {
-  static final Recognizer _singleton = Recognizer._internal();
-  factory Recognizer() {
-    return _singleton;
+import "recognizer_webview.dart" if (dart.library.js) "recognizer_js.dart";
+
+abstract class Recognizer {
+  static late Recognizer _instance;
+
+  static Recognizer get instance {
+    _instance = getInstance();
+    return _instance;
   }
-  Recognizer._internal();
 
-  final String modelName = 'assets/converted_mnist_model';
-  final String labelsName = 'assets/labels.csv';
-  WebViewPlusController? webViewPlusController;
+  Future<List<dynamic>?> predict(Uint8List bytes) {
+    return Future.value([]);
+  }
+
+  dynamic controller;
 
   Future<List<dynamic>> recognize(Picture picture) async {
     Uint8List bytes = await imageToByteListUint8(picture);
-    return (await _predict(bytes)) ?? [];
-  }
-
-  Future<List<dynamic>?> _predict(Uint8List bytes) async {
-    if (kDebugMode) {
-      print("New prediction sent");
-    }
-    String? maybeResult = await webViewPlusController?.webViewController
-        .runJavascriptReturningResult(
-            'window.predict("${bytes.toList().toString()}");');
-    if (kDebugMode) {
-      print("Got a prediction back: $maybeResult");
-    }
-    int intResult = int.tryParse(maybeResult ?? "0") ?? 0;
-    var a = {"confidence": 100.0, "predictions": intResult, "index": intResult};
-    return Future.value([a]);
+    return (await predict(bytes)) ?? [];
   }
 
   Future<Uint8List> imageToByteListUint8(Picture pic) async {
@@ -80,5 +69,16 @@ class Recognizer {
       canvas.drawPoints(PointMode.lines, line, _strokePaint);
     }
     return recorder.endRecording();
+  }
+
+  checkCanvas(List<List<Offset>> lines) async {
+    var picture = await linesToPicture(lines);
+    var bg =
+        (await picture.toImage(Constants.mnistCanvas, Constants.mnistCanvas));
+    ByteData? png = await bg.toByteData(format: ImageByteFormat.png);
+    List<dynamic> predictions = await recognize(picture);
+    predictions.sort(((a, b) =>
+        (a["confidence"] as double).compareTo(b["confidence"] as double)));
+    return {"predictions": predictions, "computerImage": png};
   }
 }

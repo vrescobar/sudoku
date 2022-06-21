@@ -1,10 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
-import 'package:sudoku/recognizer.dart';
+import 'package:sudoku/recognizer/recognizer.dart';
 import 'package:sudoku/widgets/scratcher.dart';
 
 class InputCanvas extends StatefulWidget {
@@ -30,18 +29,6 @@ class InputCanvas extends StatefulWidget {
 class _InputCanvasState extends State<InputCanvas> {
   int? guess;
   Timer? timerTakeAction;
-
-  Future<Map<String, dynamic>> checkCanvas(context, lines) async {
-    var recognizer = Recognizer();
-    var picture = await recognizer.linesToPicture(lines);
-    var bg =
-        (await picture.toImage(Constants.mnistCanvas, Constants.mnistCanvas));
-    ByteData? png = await bg.toByteData(format: ImageByteFormat.png);
-    List<dynamic> predictions = await recognizer.recognize(picture);
-    predictions.sort(((a, b) =>
-        (a["confidence"] as double).compareTo(b["confidence"] as double)));
-    return {"predictions": predictions, "computerImage": png};
-  }
 
   @override
   void dispose() {
@@ -70,7 +57,7 @@ class _InputCanvasState extends State<InputCanvas> {
   }
 
   checkPattern(List<List<Offset>> lines) {
-    checkCanvas(context, lines).then((predictionsMap) {
+    Recognizer.instance.checkCanvas(lines).then((predictionsMap) {
       var predictions = predictionsMap["predictions"];
       ByteData? computerImage = predictionsMap["computerImage"];
       var topGuess = predictions.first["index"];

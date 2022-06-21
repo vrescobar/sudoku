@@ -47,7 +47,18 @@ class _ScratcherState extends State<Scratcher> {
       onPointerUp: (details) async {
         lines.add(points);
         points = [];
-        _handleCallback();
+        timerTakeAction?.cancel();
+        timerTakeAction = null;
+        timerTakeAction = Timer(widget.actionDelay, () {
+          var myLines = lines;
+          widget.onScratchEnd(myLines);
+          if (widget.cleanAfter) {
+            setState(() {
+              lines = [];
+              points = [];
+            });
+          }
+        });
       },
       child: ClipRect(
         child: CustomPaint(
@@ -59,24 +70,5 @@ class _ScratcherState extends State<Scratcher> {
         ),
       ),
     );
-  }
-
-  void _handleCallback() {
-    timerTakeAction?.cancel();
-    timerTakeAction = null;
-    timerTakeAction ??= Timer(widget.actionDelay, () {
-      var focus = FocusScope.of(context);
-      if (focus.hasPrimaryFocus) {
-        focus.unfocus();
-      }
-      var myLines = lines;
-      widget.onScratchEnd(myLines);
-      if (widget.cleanAfter) {
-        setState(() {
-          lines = [];
-          points = [];
-        });
-      }
-    });
   }
 }

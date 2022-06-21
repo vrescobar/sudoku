@@ -1,6 +1,9 @@
 var model = null;
+var assets_prefix = "./";
+
 if (typeof (Print) == "undefined") {
     // we operate at a browser
+    assets_prefix = "./assets/";
     Print = { postMessage: console.log }
 } else {
     // we operate at android's webview
@@ -8,7 +11,7 @@ if (typeof (Print) == "undefined") {
 
 async function getModel() {
     if (model === null) {
-        return await tf.loadLayersModel("./model.json");
+        return await tf.loadLayersModel(assets_prefix + "model.json");
     }
     else {
         return model;
