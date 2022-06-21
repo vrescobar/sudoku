@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/pages/difficulty_page.dart';
 import 'package:sudoku/models/sudoku_state.dart';
+import 'package:sudoku/pages/recognizer_test_page.dart';
+import 'package:sudoku/pages/sudoku_page.dart';
+import 'package:sudoku/widgets/webview_tfl.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,8 +30,17 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         primarySwatch: Colors.blue,
       ),
-      home: const DifficultyPage(),
-      //const RecognizerTestPage(), // const DifficultyPage(), // const SudokuPage(difficulty: 0), //
+      routes: {
+        DifficultyPage.pageRoute: (context) =>
+            const WebViewTFLite(child: DifficultyPage()),
+        if (kDebugMode)
+          RecognizerTestPage.pageRoute: (context) =>
+              const WebViewTFLite(child: RecognizerTestPage()),
+        SudokuPage.pageRoute: (context) {
+          var args = ModalRoute.of(context)?.settings.arguments as Difficulty?;
+          return WebViewTFLite(child: SudokuPage(args ?? Difficulty.beginner));
+        },
+      },
       debugShowCheckedModeBanner: kDebugMode,
     );
   }

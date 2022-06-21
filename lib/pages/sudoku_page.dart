@@ -11,7 +11,9 @@ import 'package:sudoku/models/sudoku_state.dart';
 class SudokuPage extends StatefulWidget {
   final Difficulty difficulty;
 
-  const SudokuPage({Key? key, required this.difficulty}) : super(key: key);
+  static var pageRoute = "/sudoku";
+
+  const SudokuPage(this.difficulty, {Key? key}) : super(key: key);
 
   @override
   State<SudokuPage> createState() => _SudokuPageState();
@@ -113,9 +115,7 @@ class _SudokuPageState extends State<SudokuPage> {
                   children: [
                     IconButton(
                       iconSize: 35,
-                      onPressed: () {
-                        Navigator.of(context).pop(false);
-                      },
+                      onPressed: () => Navigator.of(context).pop(false),
                       icon: const Icon(Icons.play_arrow),
                     ),
                     const Text("Continue?"),

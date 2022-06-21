@@ -4,19 +4,17 @@ import 'package:provider/provider.dart';
 import 'package:sudoku/models/sudoku_state.dart';
 import 'package:sudoku/pages/recognizer_test_page.dart';
 import 'package:sudoku/pages/sudoku_page.dart';
-import 'package:sudoku/widgets/webview_tfl.dart';
 
 class DifficultyPage extends StatelessWidget {
+  static var pageRoute = "/";
   const DifficultyPage({Key? key}) : super(key: key);
 
   start(context, Difficulty d) {
     Provider.of<SudokuState>(context, listen: false)
         .reinitialize(context, difficulty: d);
-    return Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => SudokuPage(difficulty: d),
-      ),
+    Navigator.of(context).pushNamed(
+      SudokuPage.pageRoute,
+      arguments: d,
     );
   }
 
@@ -27,15 +25,8 @@ class DifficultyPage extends StatelessWidget {
         actions: [
           if (kDebugMode)
             IconButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          const WebViewTFLite(child: RecognizerTestPage()),
-                    ),
-                  );
-                },
+                onPressed: () =>
+                    Navigator.pushNamed(context, RecognizerTestPage.pageRoute),
                 icon: const Icon(Icons.settings))
         ],
       ),

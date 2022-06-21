@@ -10,6 +10,8 @@ import 'package:sudoku/widgets/charbart_prediction.dart';
 import 'package:sudoku/widgets/input_canvas.dart';
 
 class RecognizerTestPage extends StatefulWidget {
+  static var pageRoute = '/debug-test';
+
   const RecognizerTestPage({Key? key}) : super(key: key);
 
   @override
