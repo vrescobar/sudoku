@@ -41,6 +41,7 @@ class _InputCanvasState extends State<InputCanvas> {
       decoration: widget.decoration,
       child: Scratcher(
         onScratchEnd: checkPattern,
+        minForRecognition: Constants.minForRecognition,
         actionDelay: widget.waitBeforeDetection,
         cleanAfter: widget.cleanAfter,
         brush: Paint()

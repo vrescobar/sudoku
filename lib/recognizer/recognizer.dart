@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sudoku/constants.dart';
 
@@ -75,8 +76,32 @@ abstract class Recognizer {
         (await picture.toImage(Constants.mnistCanvas, Constants.mnistCanvas));
     ByteData? png = await bg.toByteData(format: ImageByteFormat.png);
     List<dynamic> predictions = await recognize(picture);
-    // predictions.sort(((a, b) =>
-    //     (a["confidence"] as double).compareTo(b["confidence"] as double)));
+    predictions.sort(((a, b) =>
+        (a["confidence"] as double).compareTo(b["confidence"] as double)));
     return {"predictions": predictions, "computerImage": png};
   }
+}
+
+bool isSmaller(List<List<Offset>> lines, double minSide) {
+  Size minimalSquare = Rect.fromLTWH(0, 0, minSide, minSide).size;
+  Size givenRect = minimalRect(lines).size;
+
+  if (kDebugMode) {
+    if (minimalSquare > givenRect) {
+      print("skipped because the Rect is too small");
+    }
+  }
+  return minimalSquare >= givenRect;
+}
+
+Rect minimalRect(List<List<Offset>> lines) {
+  List<Offset> points = [];
+  for (var line in lines) {
+    points.addAll(line);
+  }
+  var min = points.reduce((value, element) =>
+      (value.distanceSquared > element.distanceSquared) ? value : element);
+  var max = points.reduce((value, element) =>
+      (value.distanceSquared < element.distanceSquared) ? value : element);
+  return Rect.fromPoints(min, max);
 }

@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:sudoku/recognizer/recognizer.dart';
 import 'package:sudoku/widgets/drawing_painter.dart';
 
 class Scratcher extends StatefulWidget {
@@ -8,6 +10,7 @@ class Scratcher extends StatefulWidget {
   final Duration actionDelay;
   final Paint brush;
   final bool cleanAfter;
+  final double minForRecognition;
 
   const Scratcher({
     Key? key,
@@ -16,6 +19,7 @@ class Scratcher extends StatefulWidget {
     this.actionDelay = const Duration(seconds: 2),
     required this.brush,
     this.cleanAfter = true,
+    required this.minForRecognition,
   }) : super(key: key);
 
   @override
@@ -51,7 +55,9 @@ class _ScratcherState extends State<Scratcher> {
         timerTakeAction = null;
         timerTakeAction = Timer(widget.actionDelay, () {
           var myLines = lines;
-          widget.onScratchEnd(myLines);
+          if (!isSmaller(lines, widget.minForRecognition)) {
+            widget.onScratchEnd(myLines);
+          }
           if (widget.cleanAfter) {
             setState(() {
               lines = [];

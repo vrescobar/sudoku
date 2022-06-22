@@ -57,9 +57,10 @@ class SudokuCell extends StatelessWidget {
       cellContent = Container(
         color: sudokuBoard.hasFocus(x, y) ? Colors.amber.shade50 : null,
         child: Scratcher(
+          minForRecognition: Constants.minForRecognition,
           onScratchEnd: (_) => sudokuBoard.removeGuess(x, y),
           actionDelay: const Duration(milliseconds: 300),
-          cleanAfter: false,
+          cleanAfter: true,
           brush: Paint()
             ..strokeCap = StrokeCap.round
             ..isAntiAlias = true

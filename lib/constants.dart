@@ -11,4 +11,5 @@ class Constants {
   static double strokeWidth = 6.0 / ratioDivisor;
   static int mnistImageSize = 20;
   static int mnistCanvas = 28;
+  static double minForRecognition = mnistCanvas * 0.5;
 }
