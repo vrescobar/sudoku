@@ -30,6 +30,13 @@ class _ScratcherState extends State<Scratcher> {
   List<Offset> points = [];
   List<List<Offset>> lines = [];
   Timer? timerTakeAction;
+
+  @override
+  void dispose() {
+    timerTakeAction?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Listener(

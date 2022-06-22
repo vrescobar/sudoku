@@ -32,6 +32,7 @@ class _InputCanvasState extends State<InputCanvas> {
 
   @override
   void dispose() {
+    timerTakeAction?.cancel();
     super.dispose();
   }
 
