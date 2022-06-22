@@ -27,7 +27,7 @@ Print.postMessage("it worked, I am in initialized!");
 
 function predict(input) {
     Print.postMessage("predict input: " + input);
-    var tensor = tf.tensor4d(JSON.parse(input), [4, 28, 28, 1]);
+    var tensor = tf.tensor(JSON.parse(input), [1, 28, 28, 1]);
     var p = model.predict(tensor);
     var r = Array.from(p.argMax(1).dataSync());
     Print.postMessage("predict response: " + r);

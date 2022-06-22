@@ -14,7 +14,7 @@ class RecognizerJS extends Recognizer {
   RecognizerJS._internal();
 
   @override
-  Future<List<dynamic>?> predict(Uint8List bytes) async {
+  Future<List<dynamic>?> predict(Float32List bytes) async {
     if (kDebugMode) {
       print("New prediction sent");
     }

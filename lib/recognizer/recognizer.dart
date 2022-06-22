@@ -14,18 +14,18 @@ abstract class Recognizer {
     return _instance;
   }
 
-  Future<List<dynamic>?> predict(Uint8List bytes) {
+  Future<List<dynamic>?> predict(Float32List bytes) {
     return Future.value([]);
   }
 
   dynamic controller;
 
   Future<List<dynamic>> recognize(Picture picture) async {
-    Uint8List bytes = await imageToByteListUint8(picture);
+    Float32List bytes = await imageToByteListUint8(picture);
     return (await predict(bytes)) ?? [];
   }
 
-  Future<Uint8List> imageToByteListUint8(Picture pic) async {
+  Future<Float32List> imageToByteListUint8(Picture pic) async {
     var size = Constants.mnistCanvas;
     final img = await pic.toImage(size, size);
     final imgBytes = await img.toByteData();
@@ -41,7 +41,7 @@ abstract class Recognizer {
       buffer[index++] = (r + g + b) / 3.0 / 255.0;
     }
 
-    return resultBytes.buffer.asUint8List();
+    return resultBytes.buffer.asFloat32List();
   }
 
   final _canvasRecreation =

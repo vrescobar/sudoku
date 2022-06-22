@@ -18,7 +18,7 @@ class RecognizerWebview extends Recognizer {
   dynamic controller;
 
   @override
-  Future<List<dynamic>?> predict(Uint8List bytes) async {
+  Future<List<dynamic>?> predict(Float32List bytes) async {
     if (kDebugMode) {
       print("New prediction sent");
     }

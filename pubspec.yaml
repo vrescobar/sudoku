@@ -64,7 +64,6 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/converted_mnist_model.tflite
     - assets/group1-shard1of1.bin
     - assets/tflite.html
     - assets/model.json
