@@ -31,7 +31,7 @@ function predict(input) {
     var p = model.predict(tensor);
     var r = Array.from(p.argMax(1).dataSync());
     Print.postMessage("predict response: " + r);
-    return JSON.stringify(r[0]);
+    return r[0];
 }
 
 window.predict = predict;

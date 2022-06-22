@@ -14,9 +14,7 @@ abstract class Recognizer {
     return _instance;
   }
 
-  Future<List<dynamic>?> predict(Float32List bytes) {
-    return Future.value([]);
-  }
+  Future<List<dynamic>?> predict(Float32List bytes);
 
   dynamic controller;
 
@@ -77,8 +75,8 @@ abstract class Recognizer {
         (await picture.toImage(Constants.mnistCanvas, Constants.mnistCanvas));
     ByteData? png = await bg.toByteData(format: ImageByteFormat.png);
     List<dynamic> predictions = await recognize(picture);
-    predictions.sort(((a, b) =>
-        (a["confidence"] as double).compareTo(b["confidence"] as double)));
+    // predictions.sort(((a, b) =>
+    //     (a["confidence"] as double).compareTo(b["confidence"] as double)));
     return {"predictions": predictions, "computerImage": png};
   }
 }

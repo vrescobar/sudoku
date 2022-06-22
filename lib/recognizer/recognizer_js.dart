@@ -18,13 +18,13 @@ class RecognizerJS extends Recognizer {
     if (kDebugMode) {
       print("New prediction sent");
     }
-    String? maybeResult =
+    int? maybeResult =
         js.context.callMethod('predict', [bytes.toList().toString()]);
 
     if (kDebugMode) {
       print("Got a prediction back: $maybeResult");
     }
-    int intResult = int.tryParse(maybeResult ?? "0") ?? 0;
+    int intResult = maybeResult ?? 0;
     var a = {"confidence": 100.0, "predictions": intResult, "index": intResult};
     return Future.value([a]);
   }
