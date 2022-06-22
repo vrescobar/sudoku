@@ -4,28 +4,32 @@ import 'package:flutter/material.dart';
 import 'package:sudoku/recognizer/recognizer.dart';
 import 'package:webview_flutter_plus/webview_flutter_plus.dart';
 
-class WebViewTFLite extends StatefulWidget {
-  final Widget child;
-  const WebViewTFLite({Key? key, required this.child}) : super(key: key);
+class WebViewTFLite extends StatelessWidget {
+  /*
+  Returns a webview on Android and iOS and a container on browser
+  */
+  final Widget? child;
+  const WebViewTFLite({this.child, Key? key}) : super(key: key);
 
   @override
-  State<WebViewTFLite> createState() => _WebViewTFLiteState();
-}
+  Widget build(BuildContext context) {
+    final Recognizer rec = Recognizer.instance;
+    final Widget wid = getWebView(rec);
 
-class _WebViewTFLiteState extends State<WebViewTFLite> {
-  final Recognizer rec = Recognizer.instance;
-
-  Widget? webWidget;
-
-  @override
-  void dispose() {
-    super.dispose();
+    return Stack(children: [
+      Visibility(
+        visible: true,
+        child: SizedBox(
+          height: 1,
+          width: 1,
+          child: wid,
+        ),
+      ),
+      child ?? Container(),
+    ]);
   }
 
-  @override
-  void initState() {
-    super.initState();
-
+  Widget getWebView(Recognizer rec) {
     // Enable virtual display.
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       if (Platform.isAndroid) {
@@ -33,7 +37,7 @@ class _WebViewTFLiteState extends State<WebViewTFLite> {
       } else {
         WebViewPlus.platform = CupertinoWebView();
       }
-      webWidget ??= WebViewPlus(
+      return WebViewPlus(
         initialUrl: "",
         onWebViewCreated: (WebViewPlusController controller) async {
           await controller.loadUrl("assets/tflite.html");
@@ -54,23 +58,8 @@ class _WebViewTFLiteState extends State<WebViewTFLite> {
               })
         },
       );
+    } else {
+      return Container();
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Visibility(
-          visible: true,
-          child: SizedBox(
-            height: 1,
-            width: 1,
-            child: webWidget,
-          ),
-        ),
-        widget.child,
-      ],
-    );
   }
 }

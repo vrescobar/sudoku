@@ -20,8 +20,14 @@ void main() {
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({Key? key}) : super(key: key);
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -30,15 +36,18 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         primarySwatch: Colors.blue,
       ),
+      builder: (context, Widget? child) {
+        // Thanks to the builder the WebView is initialized only once
+        // in the whole app
+        return WebViewTFLite(child: child ?? Container());
+      },
       routes: {
-        DifficultyPage.pageRoute: (context) =>
-            const WebViewTFLite(child: DifficultyPage()),
+        DifficultyPage.pageRoute: (context) => const DifficultyPage(),
         if (kDebugMode)
-          RecognizerTestPage.pageRoute: (context) =>
-              const WebViewTFLite(child: RecognizerTestPage()),
+          RecognizerTestPage.pageRoute: (context) => const RecognizerTestPage(),
         SudokuPage.pageRoute: (context) {
           var args = ModalRoute.of(context)?.settings.arguments as Difficulty?;
-          return WebViewTFLite(child: SudokuPage(args ?? Difficulty.beginner));
+          return SudokuPage(args ?? Difficulty.beginner);
         },
       },
       debugShowCheckedModeBanner: kDebugMode,
