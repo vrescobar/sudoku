@@ -3,7 +3,7 @@ var assets_prefix = "./";
 
 if (typeof (Print) == "undefined") {
     // we operate at a browser
-    assets_prefix = "./assets/";
+    assets_prefix = "./assets/assets/";
     Print = { postMessage: console.log }
 } else {
     // we operate at android's webview
