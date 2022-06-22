@@ -99,10 +99,6 @@ class _SudokuPageState extends State<SudokuPage> {
   }
 
   Future<bool> alertPausedGame(SudokuState sudoku) async {
-    setState(() {
-      blurrGame = true;
-      isPaused = true;
-    });
     return (await showDialog(
           context: context,
           builder: (context) => AlertDialog(
@@ -115,7 +111,14 @@ class _SudokuPageState extends State<SudokuPage> {
                   children: [
                     IconButton(
                       iconSize: 35,
-                      onPressed: () => Navigator.of(context).pop(false),
+                      onPressed: () {
+                        setState(() {
+                          blurrGame = false;
+                          isPaused = false;
+                          sudoku.paused = false;
+                        });
+                        Navigator.of(context).pop(false);
+                      },
                       icon: const Icon(Icons.play_arrow),
                     ),
                     const Text("Continue?"),
@@ -124,12 +127,7 @@ class _SudokuPageState extends State<SudokuPage> {
               ),
             ],
           ),
-        ).whenComplete(() {
-          setState(() {
-            blurrGame = false;
-            isPaused = false;
-          });
-        })) ??
+        )) ??
         false;
   }
 
@@ -156,13 +154,19 @@ class _SudokuPageState extends State<SudokuPage> {
       iconSize: 35,
       onPressed: () {
         if (sudoku.paused) {
-          sudoku.paused = false;
+          setState(() {
+            blurrGame = false;
+            isPaused = false;
+            sudoku.paused = false;
+          });
         } else {
-          sudoku.paused = true;
-        }
-        setState(() {
+          setState(() {
+            blurrGame = true;
+            isPaused = true;
+            sudoku.paused = true;
+          });
           alertPausedGame(sudoku);
-        });
+        }
       },
       icon: Icon(
         sudoku.paused ? Icons.play_arrow : Icons.pause,
