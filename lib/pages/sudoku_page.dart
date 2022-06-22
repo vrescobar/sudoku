@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sudoku/widgets/overlay_blurred.dart';
 import 'package:sudoku/widgets/scale_adjuster.dart';
 
 import 'package:sudoku/widgets/sudoku.dart';
@@ -22,11 +22,14 @@ class SudokuPage extends StatefulWidget {
 class _SudokuPageState extends State<SudokuPage> {
   bool isPaused = false;
   bool blurrGame = false;
-  int secondsPassed = 0;
+  bool scaleMode = false;
+
   Timer? timer;
+  int secondsPassed = 0;
   int seconds = 0;
   int minutes = 0;
   int hours = 0;
+
   @override
   void initState() {
     timer ??= Timer.periodic(const Duration(seconds: 1), (Timer t) {
@@ -195,6 +198,11 @@ class _SudokuPageState extends State<SudokuPage> {
               pageTitle,
               Row(
                 children: [
+                  IconButton(
+                      onPressed: () => setState(() {
+                            scaleMode = !scaleMode;
+                          }),
+                      icon: const Icon(Icons.zoom_in_sharp)),
                   if (!sudoku.gameWon) pauseButton,
                   Text([hours, minutes, seconds]
                       .map((e) => e.toString().padLeft(2, '0'))
@@ -204,44 +212,21 @@ class _SudokuPageState extends State<SudokuPage> {
             ],
           ),
         ),
-        body: ScaleAdjuster(
-          child: Center(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Center(
-                  child: Transform.scale(
-                    scale: sudoku.scaleFactor,
-                    child: const Sudoku(),
-                  ),
+        body: Center(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Center(
+                child: Transform.scale(
+                  scale: sudoku.scaleFactor,
+                  child: const Sudoku(),
                 ),
-                if (blurrGame) OverlayBlurred(child: Container()),
-              ],
-            ),
+              ),
+              if (blurrGame) OverlayBlurred(child: Container()),
+              if (scaleMode) const ScaleOverlay(),
+            ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class OverlayBlurred extends StatelessWidget {
-  final Widget child;
-
-  const OverlayBlurred({
-    Key? key,
-    required this.child,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-        child: Container(
-            color: Colors.grey.withOpacity(0.1),
-            alignment: Alignment.center,
-            child: child),
       ),
     );
   }
