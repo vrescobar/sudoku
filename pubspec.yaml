@@ -39,6 +39,7 @@ dependencies:
   fl_chart: ^0.51.0
   sudoku_solver_generator: ^2.1.0+1
   webview_flutter_plus: ^0.3.0+2
+  flutter_launcher_icons: ^0.9.3
 
 dev_dependencies:
   flutter_test:

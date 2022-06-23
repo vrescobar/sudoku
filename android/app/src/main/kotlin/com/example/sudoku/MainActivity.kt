@@ -1,4 +1,4 @@
-package com.example.sudoku
+package com.vrescobar.handwrittensudoku
 
 import io.flutter.embedding.android.FlutterActivity
 
