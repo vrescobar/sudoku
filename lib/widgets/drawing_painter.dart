@@ -11,7 +11,7 @@ class DrawingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (var line in lines) {
-      canvas.drawPoints(PointMode.lines, line, brush);
+      canvas.drawPoints(PointMode.polygon, line, brush);
     }
   }
 

@@ -66,7 +66,7 @@ abstract class Recognizer {
 
     final off = centeringOffset(lines);
     for (var line in lines) {
-      canvas.drawPoints(PointMode.lines, line.map((e) => e + off).toList(),
+      canvas.drawPoints(PointMode.polygon, line.map((e) => e + off).toList(),
           _strokePaint..color = Colors.white);
     }
     return recorder.endRecording();
