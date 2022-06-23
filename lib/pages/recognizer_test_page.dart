@@ -22,6 +22,13 @@ class _RecognizerTestPageState extends State<RecognizerTestPage> {
   List<dynamic> predictions = [];
   Image? computerView;
   final duration = const Duration(seconds: 5);
+  Timer? t;
+
+  @override
+  void dispose() {
+    t?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +93,8 @@ class _RecognizerTestPageState extends State<RecognizerTestPage> {
                   }
                 });
 
-                Timer(duration, () {
+                t?.cancel();
+                t = Timer(duration, () {
                   setState(() {
                     computerView = null;
                     predictions = [];

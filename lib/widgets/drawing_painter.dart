@@ -17,6 +17,4 @@ class DrawingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(DrawingPainter oldDelegate) => true;
-  // lines.length != oldDelegate.lines.length ||
-  // lines.last.length != lines.last.length;
 }
