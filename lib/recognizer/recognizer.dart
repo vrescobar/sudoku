@@ -64,8 +64,14 @@ abstract class Recognizer {
         Rect.fromLTWH(0, 0, Constants.imageSize, Constants.imageSize),
         _backgroundPaint);
 
+    var r = centeredRect(lines);
+    canvas.drawRect(r, _strokePaint..color = Colors.red);
+    var r2 = r.deflate(2);
+    canvas.drawRect(r2, _strokePaint..color = Colors.black);
+
     for (var line in lines) {
-      canvas.drawPoints(PointMode.lines, line, _strokePaint);
+      canvas.drawPoints(
+          PointMode.lines, line, _strokePaint..color = Colors.white);
     }
     return recorder.endRecording();
   }
@@ -95,13 +101,64 @@ bool isSmaller(List<List<Offset>> lines, double minSide) {
 }
 
 Rect minimalRect(List<List<Offset>> lines) {
-  List<Offset> points = [];
+  List<Offset> points = lines
+      .fold([], (previousValue, element) => previousValue..addAll(element));
+
+  double leftMost = points
+      .reduce((value, element) => (value.dx < element.dx) ? value : element)
+      .dx;
+  double rightMost = points
+      .reduce((value, element) => (value.dx > element.dx) ? value : element)
+      .dx;
+  double topMost = points
+      .reduce((value, element) => (value.dy < element.dy) ? value : element)
+      .dy;
+  double bottomMost = points
+      .reduce((value, element) => (value.dy > element.dy) ? value : element)
+      .dy;
+
+  var off = const Offset(1, 1);
+  return Rect.fromPoints(
+    Offset(leftMost, topMost) - off,
+    Offset(rightMost, bottomMost) + off,
+  );
+}
+
+Rect centeredRect(List<List<Offset>> lines) {
+  var mr = minimalRect(lines);
+  var begin = -Offset(mr.left, mr.top);
+  var recenter = Offset((Constants.imageSize - mr.width) / 2,
+      (Constants.imageSize - mr.height) / 2);
+  var newMR = mr.shift(begin + recenter);
+  return newMR;
+}
+
+List<List<Offset>> centeredLines(List<List<Offset>> lines) {
+  List<Offset> points = lines
+      .fold([], (previousValue, element) => previousValue..addAll(element));
+
+  double leftMost = points
+      .reduce((value, element) => (value.dx < element.dx) ? value : element)
+      .dx;
+  double topMost = points
+      .reduce((value, element) => (value.dy < element.dy) ? value : element)
+      .dy;
+
+  var mr = minimalRect(lines);
+  final double beginWidth = (Constants.mnistCanvas - mr.width) / 2;
+  final double beginHeight = (Constants.mnistCanvas - mr.height) / 2;
+  final offsetCorrection =
+      -Offset(leftMost, topMost) + Offset(beginWidth, beginHeight);
+
+  List<List<Offset>> centeredLines = [];
   for (var line in lines) {
-    points.addAll(line);
+    List<Offset> newLine = [];
+    for (Offset point in line) {
+      var newPoint = point - offsetCorrection;
+      newLine.add(newPoint);
+    }
+    centeredLines.add(line);
   }
-  var min = points.reduce((value, element) =>
-      (value.distanceSquared > element.distanceSquared) ? value : element);
-  var max = points.reduce((value, element) =>
-      (value.distanceSquared < element.distanceSquared) ? value : element);
-  return Rect.fromPoints(min, max);
+
+  return centeredLines;
 }
