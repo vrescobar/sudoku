@@ -22,7 +22,7 @@ class SudokuPage extends StatefulWidget {
 class _SudokuPageState extends State<SudokuPage> {
   bool isPaused = false;
   bool blurrGame = false;
-  bool scaleMode = false;
+  bool scaleMode = true;
 
   Timer? timer;
   int secondsPassed = 0;
@@ -228,11 +228,14 @@ class _SudokuPageState extends State<SudokuPage> {
         ),
         body: ScaleAdjuster(
           scalable: scaleMode,
-          child: Center(
+          child: Container(
+            color: Colors.white70,
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Center(
+                Positioned(
+                  left: sudoku.left,
+                  top: sudoku.top,
                   child: Transform.scale(
                     scale: sudoku.scaleFactor,
                     child: const Sudoku(),

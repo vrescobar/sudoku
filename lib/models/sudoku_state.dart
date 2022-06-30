@@ -69,12 +69,19 @@ class SudokuState with ChangeNotifier {
 
   double scaleFactor = 1.0;
   double _baseScaleFactor = 1.0;
+  double left = 0.0;
+  double top = 0.0;
+
   onScaleStart(ScaleStartDetails details) {
+    // left = details.localFocalPoint.dx;
+    // top = details.localFocalPoint.dy;
     _baseScaleFactor = scaleFactor;
     notifyListeners();
   }
 
   scaleUpdateDetails(ScaleUpdateDetails details) {
+    left = left + details.focalPointDelta.dx;
+    top = top + details.focalPointDelta.dy;
     scaleFactor = _baseScaleFactor * details.scale;
     if (scaleFactor <= 0.2) {
       scaleFactor = 0.3;
@@ -146,6 +153,8 @@ class SudokuState with ChangeNotifier {
     if (MediaQuery.of(context).size.width <= 600) {
       scaleFactor = MediaQuery.of(context).size.width / 600;
     }
+    left = 0.0;
+    top = 0.0;
     switch (difficulty) {
       case Difficulty.beginner:
         sudoku =

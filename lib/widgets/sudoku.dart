@@ -19,8 +19,6 @@ class Sudoku extends StatelessWidget {
         shape: BoxShape.rectangle,
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           for (var x = 0; x < 9; x++) ...[
             Row(
