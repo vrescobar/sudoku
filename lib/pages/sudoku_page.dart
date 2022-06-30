@@ -199,10 +199,22 @@ class _SudokuPageState extends State<SudokuPage> {
               Row(
                 children: [
                   IconButton(
-                      onPressed: () => setState(() {
-                            scaleMode = !scaleMode;
-                          }),
-                      icon: const Icon(Icons.zoom_in_sharp)),
+                    onPressed: () => setState(() {
+                      scaleMode = !scaleMode;
+                    }),
+                    icon: Stack(children: [
+                      const Icon(Icons.zoom_in_sharp),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16, top: 10),
+                        child: Icon(
+                          scaleMode
+                              ? Icons.lock_open_outlined
+                              : Icons.lock_sharp,
+                          size: 16,
+                        ),
+                      ),
+                    ]),
+                  ),
                   if (!sudoku.gameWon) pauseButton,
                   Text([hours, minutes, seconds]
                       .map((e) => e.toString().padLeft(2, '0'))
@@ -212,19 +224,21 @@ class _SudokuPageState extends State<SudokuPage> {
             ],
           ),
         ),
-        body: Center(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Center(
-                child: Transform.scale(
-                  scale: sudoku.scaleFactor,
-                  child: const Sudoku(),
+        body: ScaleAdjuster(
+          scalable: scaleMode,
+          child: Center(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Center(
+                  child: Transform.scale(
+                    scale: sudoku.scaleFactor,
+                    child: const Sudoku(),
+                  ),
                 ),
-              ),
-              if (blurrGame) OverlayBlurred(child: Container()),
-              if (scaleMode) const ScaleOverlay(),
-            ],
+                if (blurrGame) OverlayBlurred(child: Container()),
+              ],
+            ),
           ),
         ),
       ),

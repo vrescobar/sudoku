@@ -5,14 +5,19 @@ import 'package:sudoku/widgets/overlay_blurred.dart';
 
 class ScaleAdjuster extends StatelessWidget {
   final Widget child;
+  final bool scalable;
 
   const ScaleAdjuster({
     Key? key,
     required this.child,
+    this.scalable = false,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    if (!scalable) {
+      return child;
+    }
     final sudoku = Provider.of<SudokuState>(context, listen: false);
     return GestureDetector(
       onScaleStart: sudoku.onScaleStart,
