@@ -63,9 +63,8 @@ class _SudokuCellState extends State<SudokuCell> {
         style: givenCellTextStyle,
       );
     } else if (cs.css == DisplayedState.guessed) {
-      var style = (widget.sudokuBoard.gameLost && cs.guess != cs.num)
-          ? wrongCellTextStyle
-          : defaultGuessTextStyle;
+      var style =
+          cs.shouldDisplayWrong ? wrongCellTextStyle : defaultGuessTextStyle;
       setState(() {
         cellContent = Container(
           key: const ValueKey(2),
@@ -76,7 +75,7 @@ class _SudokuCellState extends State<SudokuCell> {
             minForRecognition: Constants.minForRecognition,
             onScratchEnd: (_) =>
                 widget.sudokuBoard.removeGuess(widget.x, widget.y),
-            actionDelay: const Duration(milliseconds: 300),
+            actionDelay: const Duration(milliseconds: 200),
             cleanAfter: false,
             brush: Paint()
               ..strokeCap = StrokeCap.round

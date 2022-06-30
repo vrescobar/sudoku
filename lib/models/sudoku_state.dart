@@ -11,6 +11,7 @@ enum SudokuInnerState { started, paused, win }
 class CellState {
   final int num;
   DisplayedState css;
+  bool shouldDisplayWrong = false;
 
   int? guess;
   CellState(this.num, this.css);
@@ -20,6 +21,7 @@ class CellState {
   }
 
   void addGuess(int value) {
+    shouldDisplayWrong = false;
     css = DisplayedState.guessed;
     guess = value;
   }
@@ -100,6 +102,7 @@ class SudokuState with ChangeNotifier {
     if (innerState == SudokuInnerState.started &&
         _values[x][y].css != DisplayedState.given) {
       _setFocus(x, y);
+      _values[x][y].shouldDisplayWrong = false;
       _values[x][y].css = DisplayedState.empty;
       _values[x][y].guess = null;
       notifyListeners();
@@ -107,7 +110,7 @@ class SudokuState with ChangeNotifier {
   }
 
   bool get isComplete {
-    return _values.fold(
+    var comp = _values.fold(
         true,
         (bool colPrevValue, rows) =>
             colPrevValue &&
@@ -115,6 +118,16 @@ class SudokuState with ChangeNotifier {
                 true,
                 (bool rowPrevValue, element) =>
                     rowPrevValue && element.css != DisplayedState.empty));
+    if (comp) {
+      for (var rows in _values) {
+        for (var cell in rows) {
+          if (!cell.correctGuess) {
+            cell.shouldDisplayWrong = true;
+          }
+        }
+      }
+    }
+    return comp;
   }
 
   void _updateComplete() {
