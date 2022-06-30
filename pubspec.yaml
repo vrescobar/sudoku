@@ -68,8 +68,9 @@ flutter:
     - assets/group1-shard1of1.bin
     - assets/tflite.html
     - assets/model.json
-    - assets/tflite-loader.js
     - assets/tf.min.js
+    - assets/tf-backend-wasm.js
+    - assets/tflite-loader.js
     - assets/labels.txt
 
   # An image asset can refer to one or more resolution-specific "variants", see

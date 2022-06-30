@@ -8,9 +8,11 @@ if (typeof (Print) == "undefined") {
 } else {
     // we operate at android's webview
 }
+// tf.enableDebugMode();
 
 async function getModel() {
     if (model === null) {
+        await tf.ready();
         return await tf.loadLayersModel(assets_prefix + "model.json");
     }
     else {
@@ -23,7 +25,7 @@ getModel().then((m) => {
     model = m;
 });
 
-Print.postMessage("it worked, I am in initialized!");
+Print.postMessage("it worked, I am in initialized!")
 
 function predict(input) {
     Print.postMessage("predict input: " + input);
