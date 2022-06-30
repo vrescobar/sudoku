@@ -180,16 +180,21 @@ class _SudokuPageState extends State<SudokuPage> {
         isPaused = true;
       });
     }
-    Widget pageTitle = sudoku.gameWon
-        ? Text('Congratulations you won!',
-            style: TextStyle(color: Colors.green.shade700))
-        : (sudoku.gameLost)
-            ? Text('Some values are wrong!',
-                style: TextStyle(color: Colors.red.shade900))
-            : (MediaQuery.of(context).size.width >= 600)
-                ? Text('$difficulty game')
-                : Container();
-
+    Widget pageTitle = (MediaQuery.of(context).size.width >= 600)
+        ? Text('$difficulty game')
+        : Container();
+    Widget congratulations = FittedBox(
+        alignment: AlignmentDirectional.topCenter,
+        fit: BoxFit.fitWidth,
+        child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: sudoku.gameWon
+                ? Text('Congratulations you won!',
+                    style: TextStyle(color: Colors.green.shade700))
+                : (sudoku.gameLost)
+                    ? const Text('Some values are wrong!',
+                        style: TextStyle(color: Colors.red))
+                    : Container()));
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
@@ -233,6 +238,7 @@ class _SudokuPageState extends State<SudokuPage> {
             child: Stack(
               fit: StackFit.expand,
               children: [
+                congratulations,
                 Positioned(
                   left: sudoku.left,
                   top: sudoku.top,
