@@ -186,7 +186,9 @@ class _SudokuPageState extends State<SudokuPage> {
         : (sudoku.gameLost)
             ? Text('Some values are wrong!',
                 style: TextStyle(color: Colors.red.shade900))
-            : Text('$difficulty game');
+            : (MediaQuery.of(context).size.width >= 600)
+                ? Text('$difficulty game')
+                : Container();
 
     return WillPopScope(
       onWillPop: _onWillPop,

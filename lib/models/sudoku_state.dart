@@ -77,9 +77,9 @@ class SudokuState with ChangeNotifier {
   scaleUpdateDetails(ScaleUpdateDetails details) {
     scaleFactor = _baseScaleFactor * details.scale;
     if (scaleFactor <= 0.2) {
-      scaleFactor = 0.5;
-    } else if (scaleFactor >= 2) {
-      scaleFactor = 2;
+      scaleFactor = 0.3;
+    } else if (scaleFactor >= 4) {
+      scaleFactor = 4;
     }
     notifyListeners();
   }
