@@ -22,7 +22,7 @@ class SudokuPage extends StatefulWidget {
 class _SudokuPageState extends State<SudokuPage> {
   bool isPaused = false;
   bool blurrGame = false;
-  bool scaleMode = true;
+  bool scaleMode = false;
 
   Timer? timer;
   int secondsPassed = 0;

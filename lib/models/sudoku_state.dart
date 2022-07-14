@@ -76,8 +76,6 @@ class SudokuState with ChangeNotifier {
   double top = 0.0;
 
   onScaleStart(ScaleStartDetails details) {
-    // left = details.localFocalPoint.dx;
-    // top = details.localFocalPoint.dy;
     _baseScaleFactor = scaleFactor;
     notifyListeners();
   }
@@ -165,15 +163,21 @@ class SudokuState with ChangeNotifier {
     List<List<int>> sudoku;
 
     var size = MediaQuery.of(context).size;
+    var padding = MediaQuery.of(context).padding;
     var wishedSized = Constants.sudokuSideLength * 1.05;
+    var safeHeight = size.height -
+        padding.top -
+        padding.bottom -
+        AppBar().preferredSize.height;
+    var safeWidth = size.width - padding.left - padding.right;
 
-    if (size.width <= size.height) {
-      scaleFactor = size.width / wishedSized;
+    if (safeWidth <= safeHeight) {
+      scaleFactor = safeWidth / wishedSized;
     } else {
-      scaleFactor = size.height / wishedSized;
+      scaleFactor = safeHeight / wishedSized;
     }
-    left = (size.width - Constants.sudokuSideLength) / 2;
-    top = (size.height - Constants.sudokuSideLength) / 2;
+    left = (safeWidth - Constants.sudokuSideLength) / 2;
+    top = (safeHeight - Constants.sudokuSideLength) / 2;
 
     switch (difficulty) {
       case Difficulty.beginner:
