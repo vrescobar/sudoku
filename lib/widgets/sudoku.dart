@@ -13,12 +13,13 @@ class Sudoku extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BorderSide defaultBorder = BorderSide(
-        width: Constants.cellBorderSize,
+        width: Constants.cellThinBorderSize,
         style: BorderStyle.solid,
         color: Colors.black45);
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(width: 2.0, style: BorderStyle.none),
+        border: Border.all(
+            width: Constants.cellThickBorderSize, style: BorderStyle.none),
         shape: BoxShape.rectangle,
       ),
       child: Column(
