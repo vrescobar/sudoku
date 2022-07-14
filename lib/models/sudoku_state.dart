@@ -164,13 +164,17 @@ class SudokuState with ChangeNotifier {
     _values = [];
     List<List<int>> sudoku;
 
-    if (MediaQuery.of(context).size.width <= 600) {
-      scaleFactor = MediaQuery.of(context).size.width / 600;
-    }
     var size = MediaQuery.of(context).size;
+    left = (size.width - Constants.sudokuSideLength) / 2;
+    top = (size.height - Constants.sudokuSideLength) / 2;
+    var wishedSized = Constants.sudokuSideLength * 1.1;
 
-    left = (size.width - Constants.sudokuWidth) / 2;
-    top = (size.height - Constants.sudokuWidth) / 2;
+    if (size.width <= size.height) {
+      scaleFactor = size.width / wishedSized;
+    } else {
+      scaleFactor = size.height / wishedSized;
+    }
+
     switch (difficulty) {
       case Difficulty.beginner:
         sudoku =
