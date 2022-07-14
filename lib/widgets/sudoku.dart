@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sudoku/constants.dart';
 import 'package:sudoku/widgets/sudoku_cell.dart';
 import 'package:sudoku/models/sudoku_state.dart';
 
 class Sudoku extends StatelessWidget {
   const Sudoku({Key? key}) : super(key: key);
 
-  final BorderSide defaultBorder = const BorderSide(
-      width: 0.2, style: BorderStyle.solid, color: Colors.black45);
   final BorderSide strongBorder =
       const BorderSide(width: 1.0, color: Colors.black);
 
   @override
   Widget build(BuildContext context) {
+    final BorderSide defaultBorder = BorderSide(
+        width: Constants.cellBorderSize,
+        style: BorderStyle.solid,
+        color: Colors.black45);
     return Container(
       decoration: BoxDecoration(
         border: Border.all(width: 2.0, style: BorderStyle.none),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sudoku/constants.dart';
 import 'package:sudoku_solver_generator/sudoku_solver_generator.dart';
 
 enum DisplayedState { empty, given, guessed }
@@ -166,8 +167,10 @@ class SudokuState with ChangeNotifier {
     if (MediaQuery.of(context).size.width <= 600) {
       scaleFactor = MediaQuery.of(context).size.width / 600;
     }
-    left = 0.0;
-    top = 0.0;
+    var size = MediaQuery.of(context).size;
+
+    left = (size.width - Constants.sudokuWidth) / 2;
+    top = (size.height - Constants.sudokuWidth) / 2;
     switch (difficulty) {
       case Difficulty.beginner:
         sudoku =

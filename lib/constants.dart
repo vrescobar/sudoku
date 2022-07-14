@@ -12,4 +12,7 @@ class Constants {
   static int mnistImageSize = 20;
   static int mnistCanvas = 28;
   static double minForRecognition = mnistCanvas * 0.35;
+  static double cellBorderSize = 0.2;
+
+  static double sudokuWidth = 4 * cellBorderSize + (imageSize * 10);
 }
