@@ -41,6 +41,16 @@ class SudokuState with ChangeNotifier {
   int lastFocusX = 10;
   int lastFocusY = 10;
   bool endGame = true;
+  bool _scaleMode = false;
+
+  set scaleMode(bool val) {
+    _scaleMode = val;
+    notifyListeners();
+  }
+
+  bool get scaleMode {
+    return _scaleMode;
+  }
 
   bool get gameWon => isComplete && innerState == SudokuInnerState.win;
   bool get gameLost => isComplete && innerState != SudokuInnerState.win;

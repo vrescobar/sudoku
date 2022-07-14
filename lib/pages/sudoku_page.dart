@@ -22,7 +22,6 @@ class SudokuPage extends StatefulWidget {
 class _SudokuPageState extends State<SudokuPage> {
   bool isPaused = false;
   bool blurrGame = false;
-  bool scaleMode = false;
 
   Timer? timer;
   int secondsPassed = 0;
@@ -152,7 +151,7 @@ class _SudokuPageState extends State<SudokuPage> {
         break;
     }
 
-    var sudoku = Provider.of<SudokuState>(context);
+    var sudoku = Provider.of<SudokuState>(context, listen: true);
     var pauseButton = IconButton(
       iconSize: 35,
       onPressed: () {
@@ -204,15 +203,13 @@ class _SudokuPageState extends State<SudokuPage> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => setState(() {
-                      scaleMode = !scaleMode;
-                    }),
+                    onPressed: () => sudoku.scaleMode = !sudoku.scaleMode,
                     icon: Stack(children: [
                       const Icon(Icons.zoom_in_sharp),
                       Padding(
                         padding: const EdgeInsets.only(left: 16, top: 10),
                         child: Icon(
-                          scaleMode
+                          sudoku.scaleMode
                               ? Icons.lock_open_outlined
                               : Icons.lock_sharp,
                           size: 16,
@@ -230,7 +227,7 @@ class _SudokuPageState extends State<SudokuPage> {
           ),
         ),
         body: ScaleAdjuster(
-          scalable: scaleMode,
+          scalable: sudoku.scaleMode,
           child: Container(
             color: Colors.white70,
             child: Stack(

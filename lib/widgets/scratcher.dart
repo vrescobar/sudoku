@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:sudoku/recognizer/recognizer.dart';
 import 'package:sudoku/widgets/drawing_painter.dart';
