@@ -1,5 +1,8 @@
 import 'dart:async';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
 import 'package:sudoku/recognizer/recognizer.dart';
 import 'package:sudoku/widgets/drawing_painter.dart';
 
@@ -10,6 +13,7 @@ class Scratcher extends StatefulWidget {
   final Paint brush;
   final bool cleanAfter;
   final double minForRecognition;
+  final bool handWrittingAllowed;
 
   const Scratcher({
     Key? key,
@@ -19,6 +23,7 @@ class Scratcher extends StatefulWidget {
     required this.brush,
     this.cleanAfter = true,
     required this.minForRecognition,
+    required this.handWrittingAllowed,
   }) : super(key: key);
 
   @override
@@ -40,37 +45,46 @@ class _ScratcherState extends State<Scratcher> {
   Widget build(BuildContext context) {
     return Listener(
       onPointerDown: (details) {
-        timerTakeAction?.cancel();
-        final Offset offset = details.localPosition;
-        setState(() {
-          points.add(offset);
-          lines.add(points);
-          points.add(offset);
-        });
+        if (widget.handWrittingAllowed ||
+            details.kind == PointerDeviceKind.stylus) {
+          timerTakeAction?.cancel();
+          final Offset offset = details.localPosition;
+          setState(() {
+            points.add(offset);
+            lines.add(points);
+            points.add(offset);
+          });
+        }
       },
       onPointerMove: (details) {
-        timerTakeAction?.cancel();
-        setState(() {
-          points.add(details.localPosition);
-        });
+        if (widget.handWrittingAllowed ||
+            details.kind == PointerDeviceKind.stylus) {
+          timerTakeAction?.cancel();
+          setState(() {
+            points.add(details.localPosition);
+          });
+        }
       },
       onPointerUp: (details) async {
-        lines.add(points);
-        points = [];
-        timerTakeAction?.cancel();
-        timerTakeAction = null;
-        timerTakeAction = Timer(widget.actionDelay, () {
-          var myLines = lines;
-          if (!isSmaller(lines, widget.minForRecognition)) {
-            widget.onScratchEnd(myLines);
-          }
-          if (widget.cleanAfter) {
-            setState(() {
-              lines = [];
-              points = [];
-            });
-          }
-        });
+        if (widget.handWrittingAllowed ||
+            details.kind == PointerDeviceKind.stylus) {
+          lines.add(points);
+          points = [];
+          timerTakeAction?.cancel();
+          timerTakeAction = null;
+          timerTakeAction = Timer(widget.actionDelay, () {
+            var myLines = lines;
+            if (!isSmaller(lines, widget.minForRecognition)) {
+              widget.onScratchEnd(myLines);
+            }
+            if (widget.cleanAfter) {
+              setState(() {
+                lines = [];
+                points = [];
+              });
+            }
+          });
+        }
       },
       child: ClipRect(
         child: CustomPaint(

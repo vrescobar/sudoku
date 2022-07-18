@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:sudoku/constants.dart';
+import 'package:sudoku/models/sudoku_state.dart';
 import 'package:sudoku/recognizer/recognizer.dart';
 import 'package:sudoku/widgets/scratcher.dart';
 
@@ -44,6 +46,8 @@ class _InputCanvasState extends State<InputCanvas> {
         onScratchEnd: checkPattern,
         minForRecognition: Constants.minForRecognition,
         actionDelay: widget.waitBeforeDetection,
+        handWrittingAllowed:
+            Provider.of<SudokuState>(context).handWrittingAllowed,
         cleanAfter: widget.cleanAfter,
         brush: Paint()
           ..strokeCap = StrokeCap.round

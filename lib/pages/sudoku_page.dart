@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import 'package:sudoku/models/sudoku_state.dart';
+import 'package:sudoku/widgets/lockable_button.dart';
 import 'package:sudoku/widgets/overlay_blurred.dart';
 import 'package:sudoku/widgets/scale_adjuster.dart';
-
 import 'package:sudoku/widgets/sudoku.dart';
-import 'package:sudoku/models/sudoku_state.dart';
 
 class SudokuPage extends StatefulWidget {
   final Difficulty difficulty;
@@ -151,7 +152,18 @@ class _SudokuPageState extends State<SudokuPage> {
         break;
     }
 
-    var sudoku = Provider.of<SudokuState>(context, listen: true);
+    final sudoku = Provider.of<SudokuState>(context, listen: true);
+    final handTouchAllowed = LockableButton(
+      activeCondition: sudoku.handWrittingAllowed,
+      action: () => sudoku.handWrittingAllowed = !sudoku.handWrittingAllowed,
+      functionIcon: Icons.touch_app_outlined,
+    );
+    final zoomLock = LockableButton(
+      action: () => sudoku.scaleMode = !sudoku.scaleMode,
+      functionIcon: Icons.zoom_in_sharp,
+      activeCondition: sudoku.scaleMode,
+    );
+
     var pauseButton = IconButton(
       iconSize: 35,
       onPressed: () {
@@ -192,6 +204,7 @@ class _SudokuPageState extends State<SudokuPage> {
                 ? const Text('Some values are wrong!',
                     style: TextStyle(color: Colors.red))
                 : Container());
+
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
@@ -202,21 +215,8 @@ class _SudokuPageState extends State<SudokuPage> {
               pageTitle,
               Row(
                 children: [
-                  IconButton(
-                    onPressed: () => sudoku.scaleMode = !sudoku.scaleMode,
-                    icon: Stack(children: [
-                      const Icon(Icons.zoom_in_sharp),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16, top: 10),
-                        child: Icon(
-                          sudoku.scaleMode
-                              ? Icons.lock_open_outlined
-                              : Icons.lock_sharp,
-                          size: 16,
-                        ),
-                      ),
-                    ]),
-                  ),
+                  zoomLock,
+                  handTouchAllowed,
                   if (!sudoku.gameWon) pauseButton,
                   Text([hours, minutes, seconds]
                       .map((e) => e.toString().padLeft(2, '0'))

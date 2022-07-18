@@ -8,13 +8,13 @@ import 'package:sudoku/widgets/scratcher.dart';
 class SudokuCell extends StatefulWidget {
   final int x, y;
   final BoxBorder boxBorder;
-  final SudokuState sudokuBoard;
+  final SudokuState sudoku;
 
   const SudokuCell(
       {Key? key,
       required this.x,
       required this.y,
-      required this.sudokuBoard,
+      required this.sudoku,
       required this.boxBorder})
       : super(key: key);
 
@@ -27,7 +27,7 @@ class _SudokuCellState extends State<SudokuCell> {
 
   @override
   Widget build(BuildContext context) {
-    final CellState cs = widget.sudokuBoard.cellState(widget.x, widget.y);
+    final CellState cs = widget.sudoku.cellState(widget.x, widget.y);
     const TextStyle givenCellTextStyle =
         TextStyle(fontSize: 20.0, fontWeight: FontWeight.w300);
     final defaultGuessTextStyle = TextStyle(
@@ -42,7 +42,7 @@ class _SudokuCellState extends State<SudokuCell> {
       setState(() {
         cellContent = Container(
           key: const ValueKey(1),
-          color: widget.sudokuBoard.hasFocus(widget.x, widget.y)
+          color: widget.sudoku.hasFocus(widget.x, widget.y)
               ? Colors.amber.shade50
               : null,
           child: InputCanvas(
@@ -52,7 +52,7 @@ class _SudokuCellState extends State<SudokuCell> {
               if (kDebugMode) {
                 print('Sudoku ${widget.x + 1}:${widget.y + 1} guess $guess');
               }
-              widget.sudokuBoard.guessValue(guess, widget.x, widget.y);
+              widget.sudoku.guessValue(guess, widget.x, widget.y);
             },
           ),
         );
@@ -68,15 +68,15 @@ class _SudokuCellState extends State<SudokuCell> {
       setState(() {
         cellContent = Container(
           key: const ValueKey(2),
-          color: widget.sudokuBoard.hasFocus(widget.x, widget.y)
+          color: widget.sudoku.hasFocus(widget.x, widget.y)
               ? Colors.amber.shade50
               : null,
           child: Scratcher(
             minForRecognition: Constants.minForRecognition,
-            onScratchEnd: (_) =>
-                widget.sudokuBoard.removeGuess(widget.x, widget.y),
-            actionDelay: const Duration(milliseconds: 200),
+            onScratchEnd: (_) => widget.sudoku.removeGuess(widget.x, widget.y),
+            actionDelay: Constants.delayBetweenTraces,
             cleanAfter: false,
+            handWrittingAllowed: widget.sudoku.handWrittingAllowed,
             brush: Paint()
               ..strokeCap = StrokeCap.round
               ..isAntiAlias = true

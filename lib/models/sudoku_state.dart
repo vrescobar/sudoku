@@ -36,12 +36,22 @@ class SudokuState with ChangeNotifier {
   late List<List<CellState>> _values;
   SudokuInnerState innerState = SudokuInnerState.started;
 
+  bool get handWrittingAllowed {
+    return _handWrittingAllowed;
+  }
+
+  set handWrittingAllowed(val) {
+    _handWrittingAllowed = val;
+    notifyListeners();
+  }
+
   SudokuState();
 
   int lastFocusX = 10;
   int lastFocusY = 10;
   bool endGame = true;
   bool _scaleMode = false;
+  bool _handWrittingAllowed = false;
 
   set scaleMode(bool val) {
     _scaleMode = val;

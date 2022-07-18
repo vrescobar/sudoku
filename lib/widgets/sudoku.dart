@@ -52,8 +52,7 @@ class Sudoku extends StatelessWidget {
                     return SudokuCell(
                       x: x,
                       y: y,
-                      sudokuBoard:
-                          Provider.of<SudokuState>(context, listen: true),
+                      sudoku: Provider.of<SudokuState>(context, listen: true),
                       boxBorder: Border(
                         top: top ?? defaultBorder,
                         bottom: bottom ?? defaultBorder,

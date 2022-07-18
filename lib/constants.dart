@@ -16,4 +16,5 @@ class Constants {
   static double cellThickBorderSize = 2.0;
 
   static double sudokuSideLength = 454;
+  static Duration delayBetweenTraces = const Duration(milliseconds: 200);
 }
