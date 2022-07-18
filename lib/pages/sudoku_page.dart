@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +10,7 @@ import 'package:sudoku/widgets/lockable_button.dart';
 import 'package:sudoku/widgets/overlay_blurred.dart';
 import 'package:sudoku/widgets/scale_adjuster.dart';
 import 'package:sudoku/widgets/sudoku.dart';
+import 'package:phlox_animations/phlox_animations.dart';
 
 class SudokuPage extends StatefulWidget {
   final Difficulty difficulty;
@@ -23,23 +26,30 @@ class SudokuPage extends StatefulWidget {
 class _SudokuPageState extends State<SudokuPage> {
   bool isPaused = false;
   bool blurrGame = false;
-
+  bool confettiPlaying = true;
   Timer? timer;
   int secondsPassed = 0;
   int seconds = 0;
   int minutes = 0;
   int hours = 0;
 
+  ConfettiController? _confettiController;
+
   @override
   void initState() {
     timer ??= Timer.periodic(const Duration(seconds: 1), (Timer t) {
       handleTick();
+    });
+    _confettiController?.addListener(() {
+      confettiPlaying =
+          _confettiController?.state == ConfettiControllerState.playing;
     });
     super.initState();
   }
 
   @override
   void dispose() {
+    _confettiController?.dispose();
     timer?.cancel();
     super.dispose();
   }
@@ -136,23 +146,36 @@ class _SudokuPageState extends State<SudokuPage> {
 
   @override
   Widget build(BuildContext context) {
+    final sudoku = Provider.of<SudokuState>(context, listen: true);
+
     String difficulty;
+    int amountConfetti;
+    Duration confettiDuration;
+    sudoku.onWin = _confettiController?.play;
     switch (widget.difficulty) {
       case Difficulty.beginner:
         difficulty = "Debug";
+        amountConfetti = 20;
+        confettiDuration = const Duration(seconds: 1);
         break;
       case Difficulty.easy:
         difficulty = "Easy";
+        amountConfetti = 20;
+        confettiDuration = const Duration(seconds: 1);
         break;
       case Difficulty.medium:
         difficulty = "Medium";
+        amountConfetti = 40;
+        confettiDuration = const Duration(seconds: 2);
         break;
       case Difficulty.difficult:
         difficulty = "Hard";
+        amountConfetti = 80;
+        confettiDuration = const Duration(seconds: 4);
         break;
     }
+    _confettiController ??= ConfettiController(duration: confettiDuration);
 
-    final sudoku = Provider.of<SudokuState>(context, listen: true);
     final handTouchAllowed = LockableButton(
       activeCondition: sudoku.handWrittingAllowed,
       action: () => sudoku.handWrittingAllowed = !sudoku.handWrittingAllowed,
@@ -194,15 +217,32 @@ class _SudokuPageState extends State<SudokuPage> {
     Widget pageTitle = (MediaQuery.of(context).size.width >= 600)
         ? Text('$difficulty game')
         : Container();
+
     Widget congratulations = FittedBox(
         alignment: AlignmentDirectional.topCenter,
         fit: BoxFit.fitWidth,
         child: sudoku.gameWon
-            ? Text('Congratulations you won!',
-                style: TextStyle(color: Colors.green.shade700))
+            ? PhloxAnimations(
+                fromY: -200,
+                toY: 0,
+                duration: const Duration(seconds: 2),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Text('Congratulations you won!',
+                      style: TextStyle(color: Colors.green.shade700)),
+                ),
+              )
             : (sudoku.gameLost)
-                ? const Text('Some values are wrong!',
-                    style: TextStyle(color: Colors.red))
+                ? PhloxAnimations(
+                    fromY: -200,
+                    toY: 0,
+                    duration: const Duration(seconds: 1),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Text('Some values are wrong!',
+                          style: TextStyle(color: Colors.red.withAlpha(200))),
+                    ),
+                  )
                 : Container());
 
     return WillPopScope(
@@ -233,7 +273,6 @@ class _SudokuPageState extends State<SudokuPage> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                congratulations,
                 Positioned(
                   left: sudoku.left,
                   top: sudoku.top,
@@ -243,6 +282,19 @@ class _SudokuPageState extends State<SudokuPage> {
                   ),
                 ),
                 if (blurrGame) OverlayBlurred(child: Container()),
+                congratulations,
+                if (_confettiController != null)
+                  Center(
+                    child: ConfettiWidget(
+                      confettiController: _confettiController!,
+                      blastDirection: -pi / 2, // radial value - LEFT
+                      numberOfParticles: amountConfetti,
+
+                      // particleDrag: 0.05, // apply drag to the confetti
+                      emissionFrequency: 0.01, // how often it should emit
+                      gravity: 0.05, // gravity - or fall speed
+                    ),
+                  )
               ],
             ),
           ),

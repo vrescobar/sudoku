@@ -36,6 +36,8 @@ class SudokuState with ChangeNotifier {
   late List<List<CellState>> _values;
   SudokuInnerState innerState = SudokuInnerState.started;
 
+  void Function()? onWin;
+
   bool get handWrittingAllowed {
     return _handWrittingAllowed;
   }
@@ -162,6 +164,7 @@ class SudokuState with ChangeNotifier {
                         element.css == DisplayedState.given)));
     if (won) {
       innerState = SudokuInnerState.win;
+      if (onWin != null) onWin!();
     }
   }
 
@@ -181,7 +184,7 @@ class SudokuState with ChangeNotifier {
     lastFocusY = 10;
     _values = [];
     List<List<int>> sudoku;
-
+    onWin = null;
     var size = MediaQuery.of(context).size;
     var padding = MediaQuery.of(context).padding;
     var wishedSized = Constants.sudokuSideLength * 1.05;
