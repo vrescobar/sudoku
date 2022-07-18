@@ -187,7 +187,7 @@ class SudokuState with ChangeNotifier {
     onWin = null;
     var size = MediaQuery.of(context).size;
     var padding = MediaQuery.of(context).padding;
-    var wishedSized = Constants.sudokuSideLength * 1.05;
+    var wishedSized = Constants.sudokuSideLength * 1.4;
     var safeHeight = size.height -
         padding.top -
         padding.bottom -

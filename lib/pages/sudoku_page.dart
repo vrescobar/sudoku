@@ -255,8 +255,8 @@ class _SudokuPageState extends State<SudokuPage> {
               pageTitle,
               Row(
                 children: [
-                  zoomLock,
                   handTouchAllowed,
+                  zoomLock,
                   if (!sudoku.gameWon) pauseButton,
                   Text([hours, minutes, seconds]
                       .map((e) => e.toString().padLeft(2, '0'))
