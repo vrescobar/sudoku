@@ -1,6 +1,6 @@
 pip list --format=freeze > requirements.txt
 pushd ..
-flutter build web --web-renderer canvaskit --release --no-source-maps --base-href '/app/'
+flutter build web --web-renderer canvaskit --release --base-href '/app/'
 popd
 rsync -ra ../build/web/* app/
 rsync -ra --delete --exclude={'db.sqlite3', '.git/*', '.mypy_cache/', '*.pyc', '*/__pycache__/*'} ./* vrescobar@s30.wservices.ch:~/sudoku
