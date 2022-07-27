@@ -58,3 +58,4 @@ training/models/mnist/variables/variables.index
 __pycache__/*
 *.pyc
 *.sqlite3
+sudoku_backend/static_files/*
