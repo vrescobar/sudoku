@@ -35,6 +35,9 @@ class _SudokuPageState extends State<SudokuPage> {
 
   ConfettiController? _confettiController;
 
+  Size? oldSize;
+  Object? oldOrientation;
+
   @override
   void initState() {
     timer ??= Timer.periodic(const Duration(seconds: 1), (Timer t) {
@@ -50,6 +53,7 @@ class _SudokuPageState extends State<SudokuPage> {
   @override
   void dispose() {
     _confettiController?.dispose();
+    dimensionsChanged.dispose();
     timer?.cancel();
     super.dispose();
   }
@@ -144,6 +148,7 @@ class _SudokuPageState extends State<SudokuPage> {
         false;
   }
 
+  ValueNotifier<bool> dimensionsChanged = ValueNotifier<bool>(true);
   @override
   Widget build(BuildContext context) {
     final sudoku = Provider.of<SudokuState>(context, listen: true);
@@ -253,6 +258,7 @@ class _SudokuPageState extends State<SudokuPage> {
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
+        key: GlobalKey(),
         appBar: AppBar(
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -271,38 +277,58 @@ class _SudokuPageState extends State<SudokuPage> {
             ],
           ),
         ),
-        body: ScaleAdjuster(
-          scalable: sudoku.scaleMode,
-          child: Container(
-            color: Colors.white70,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned(
-                  left: sudoku.left,
-                  top: sudoku.top,
-                  child: Transform.scale(
-                    scale: sudoku.scaleFactor,
-                    child: const Sudoku(),
-                  ),
-                ),
-                if (blurrGame) OverlayBlurred(child: Container()),
-                congratulations,
-                if (_confettiController != null)
-                  Center(
-                    child: ConfettiWidget(
-                      confettiController: _confettiController!,
-                      blastDirection: -pi / 2, // radial value - LEFT
-                      numberOfParticles: amountConfetti,
+        body: OrientationBuilder(
+          builder: (BuildContext context, Orientation newOrientation) {
+            return ScaleAdjuster(
+              scalable: sudoku.scaleMode,
+              child: Container(
+                color: Colors.white70,
+                child: ValueListenableBuilder(
+                    valueListenable: dimensionsChanged,
+                    builder: (BuildContext context, bool value, Widget? child) {
+                      oldSize ??= MediaQuery.of(context).size;
+                      oldOrientation ??= newOrientation;
 
-                      // particleDrag: 0.05, // apply drag to the confetti
-                      emissionFrequency: 0.01, // how often it should emit
-                      gravity: 0.05, // gravity - or fall speed
-                    ),
-                  )
-              ],
-            ),
-          ),
+                      var size = MediaQuery.of(context).size;
+                      var orientation = newOrientation;
+
+                      dimensionsChanged.value =
+                          !(size == oldSize && orientation == oldOrientation);
+                      if (value) {
+                        sudoku.resize(context);
+                      }
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Positioned(
+                            left: sudoku.left,
+                            top: sudoku.top,
+                            child: Transform.scale(
+                              scale: sudoku.scaleFactor,
+                              child: const Sudoku(),
+                            ),
+                          ),
+                          if (blurrGame) OverlayBlurred(child: Container()),
+                          congratulations,
+                          if (_confettiController != null)
+                            Center(
+                              child: ConfettiWidget(
+                                confettiController: _confettiController!,
+                                blastDirection: -pi / 2, // radial value - LEFT
+                                numberOfParticles: amountConfetti,
+
+                                // particleDrag: 0.05, // apply drag to the confetti
+                                emissionFrequency:
+                                    0.01, // how often it should emit
+                                gravity: 0.05, // gravity - or fall speed
+                              ),
+                            )
+                        ],
+                      );
+                    }),
+              ),
+            );
+          },
         ),
       ),
     );

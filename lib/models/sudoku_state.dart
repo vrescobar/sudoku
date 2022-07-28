@@ -197,22 +197,7 @@ class SudokuState with ChangeNotifier {
     _values = [];
     List<List<int>> sudoku;
     onWin = null;
-    var size = MediaQuery.of(context).size;
-    var padding = MediaQuery.of(context).padding;
-    var wishedSized = Constants.sudokuSideLength * 1.4;
-    var safeHeight = size.height -
-        padding.top -
-        padding.bottom -
-        AppBar().preferredSize.height;
-    var safeWidth = size.width - padding.left - padding.right;
-
-    if (safeWidth <= safeHeight) {
-      scaleFactor = safeWidth / wishedSized;
-    } else {
-      scaleFactor = safeHeight / wishedSized;
-    }
-    left = (safeWidth - Constants.sudokuSideLength) / 2;
-    top = (safeHeight - Constants.sudokuSideLength) / 2;
+    resize(context);
 
     switch (difficulty) {
       case Difficulty.debug:
@@ -258,5 +243,31 @@ class SudokuState with ChangeNotifier {
 
   CellState cellState(int x, int y) {
     return _values[x][y];
+  }
+
+  void resize(context) {
+    var size = MediaQuery.of(context).size;
+    var padding = MediaQuery.of(context).padding;
+    var wishedSized = (size.width < 600)
+        ? Constants.sudokuSideLength * 1.02
+        : Constants.sudokuSideLength * 1.4;
+
+    // the extreme Screens
+    if (size.width > 1800) {
+      wishedSized = Constants.sudokuSideLength * 2;
+    }
+    var safeHeight = size.height -
+        padding.top -
+        padding.bottom -
+        AppBar().preferredSize.height;
+    var safeWidth = size.width - padding.left - padding.right;
+
+    if (safeWidth <= safeHeight) {
+      scaleFactor = safeWidth / wishedSized;
+    } else {
+      scaleFactor = safeHeight / wishedSized;
+    }
+    left = (safeWidth - Constants.sudokuSideLength) / 2;
+    top = (safeHeight - Constants.sudokuSideLength) / 2;
   }
 }
