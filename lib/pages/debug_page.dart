@@ -9,16 +9,16 @@ import 'package:sudoku/constants.dart';
 import 'package:sudoku/widgets/charbart_prediction.dart';
 import 'package:sudoku/widgets/input_canvas.dart';
 
-class RecognizerTestPage extends StatefulWidget {
+class DebugPage extends StatefulWidget {
   static var pageRoute = '/debug-test';
 
-  const RecognizerTestPage({Key? key}) : super(key: key);
+  const DebugPage({Key? key}) : super(key: key);
 
   @override
-  State<RecognizerTestPage> createState() => _RecognizerTestPageState();
+  State<DebugPage> createState() => _DebugPageState();
 }
 
-class _RecognizerTestPageState extends State<RecognizerTestPage> {
+class _DebugPageState extends State<DebugPage> {
   List<dynamic> predictions = [];
   Image? computerView;
   final duration = const Duration(seconds: 5);

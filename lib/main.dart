@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/pages/difficulty_page.dart';
 import 'package:sudoku/models/sudoku_state.dart';
-import 'package:sudoku/pages/recognizer_test_page.dart';
+import 'package:sudoku/pages/debug_page.dart';
 import 'package:sudoku/pages/sudoku_page.dart';
 import 'package:sudoku/widgets/webview_tfl.dart';
 
@@ -43,8 +43,7 @@ class _MyAppState extends State<MyApp> {
       },
       routes: {
         DifficultyPage.pageRoute: (context) => const DifficultyPage(),
-        if (kDebugMode)
-          RecognizerTestPage.pageRoute: (context) => const RecognizerTestPage(),
+        if (kDebugMode) DebugPage.pageRoute: (context) => const DebugPage(),
         SudokuPage.pageRoute: (context) {
           var args = ModalRoute.of(context)?.settings.arguments as Difficulty?;
           return SudokuPage(args ?? Difficulty.beginner);
