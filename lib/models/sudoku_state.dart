@@ -5,7 +5,7 @@ import 'package:sudoku_solver_generator/sudoku_solver_generator.dart';
 
 enum DisplayedState { empty, given, guessed }
 
-enum Difficulty { beginner, easy, medium, difficult }
+enum Difficulty { debug, easy, medium, difficult, extreme }
 
 enum SudokuInnerState { started, paused, win }
 
@@ -49,6 +49,9 @@ class SudokuState with ChangeNotifier {
 
   SudokuState();
 
+  Difficulty? gameDifficulty;
+  bool didMakeAnyErrors = false;
+  bool extremeVisible = false;
   int lastFocusX = 10;
   int lastFocusY = 10;
   bool endGame = true;
@@ -65,7 +68,11 @@ class SudokuState with ChangeNotifier {
   }
 
   bool get gameWon => isComplete && innerState == SudokuInnerState.win;
-  bool get gameLost => isComplete && innerState != SudokuInnerState.win;
+  bool get gameLost {
+    didMakeAnyErrors = true;
+    return isComplete && innerState != SudokuInnerState.win;
+  }
+
   bool get paused => innerState == SudokuInnerState.paused;
 
   List<List<int>> get values {
@@ -164,6 +171,9 @@ class SudokuState with ChangeNotifier {
                         element.css == DisplayedState.given)));
     if (won) {
       innerState = SudokuInnerState.win;
+      if (gameDifficulty == Difficulty.difficult && !didMakeAnyErrors) {
+        extremeVisible = true;
+      }
       if (onWin != null) onWin!();
     }
   }
@@ -180,8 +190,10 @@ class SudokuState with ChangeNotifier {
 
   reinitialize(context, {required Difficulty difficulty}) {
     innerState = SudokuInnerState.started;
+    gameDifficulty = difficulty;
     lastFocusX = 10;
     lastFocusY = 10;
+    didMakeAnyErrors = false;
     _values = [];
     List<List<int>> sudoku;
     onWin = null;
@@ -203,7 +215,7 @@ class SudokuState with ChangeNotifier {
     top = (safeHeight - Constants.sudokuSideLength) / 2;
 
     switch (difficulty) {
-      case Difficulty.beginner:
+      case Difficulty.debug:
         sudoku =
             SudokuGenerator(emptySquares: 3, uniqueSolution: true).newSudoku;
         break;
@@ -218,6 +230,10 @@ class SudokuState with ChangeNotifier {
       case Difficulty.difficult:
         sudoku =
             SudokuGenerator(emptySquares: 54, uniqueSolution: true).newSudoku;
+        break;
+      case Difficulty.extreme:
+        sudoku = SudokuGenerator(emptySquares: 81 - 17, uniqueSolution: false)
+            .newSudoku;
         break;
     }
 

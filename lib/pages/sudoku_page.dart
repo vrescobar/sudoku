@@ -153,7 +153,7 @@ class _SudokuPageState extends State<SudokuPage> {
     Duration confettiDuration;
     sudoku.onWin = _confettiController?.play;
     switch (widget.difficulty) {
-      case Difficulty.beginner:
+      case Difficulty.debug:
         difficulty = "Debug";
         amountConfetti = 20;
         confettiDuration = const Duration(seconds: 1);
@@ -172,6 +172,11 @@ class _SudokuPageState extends State<SudokuPage> {
         difficulty = "Hard";
         amountConfetti = 80;
         confettiDuration = const Duration(seconds: 4);
+        break;
+      case Difficulty.extreme:
+        difficulty = "Master Logician";
+        amountConfetti = 3 * 80;
+        confettiDuration = const Duration(seconds: 10);
         break;
     }
     _confettiController ??= ConfettiController(duration: confettiDuration);

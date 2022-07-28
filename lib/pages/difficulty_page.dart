@@ -21,6 +21,7 @@ class DifficultyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var sudoku = Provider.of<SudokuState>(context);
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -55,14 +56,31 @@ class DifficultyPage extends StatelessWidget {
                 ),
               ),
             ),
+            if (MediaQuery.of(context).size.width < 600)
+              PhloxAnimations(
+                fromX: MediaQuery.of(context).size.width + 200,
+                toY: 0,
+                duration: const Duration(seconds: 4),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: FittedBox(
+                      fit: BoxFit.fitWidth,
+                      child: Text(
+                        '⚠️ This game is meant for large screens and requires a Digital Pen ⚠️',
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error),
+                      )),
+                ),
+              ),
             const SizedBox(height: 32),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Text('Select your difficulty'),
+                const SizedBox(height: 32),
                 if (kDebugMode)
                   TextButton(
-                      onPressed: () => start(context, Difficulty.beginner),
+                      onPressed: () => start(context, Difficulty.debug),
                       child: const Text("Debug Easy")),
                 TextButton(
                     onPressed: () => start(context, Difficulty.easy),
@@ -73,9 +91,13 @@ class DifficultyPage extends StatelessWidget {
                 TextButton(
                     onPressed: () => start(context, Difficulty.difficult),
                     child: const Text("Difficult")),
-                // TextButton(
-                //     onPressed: () => start(context, Difficulty.extreme),
-                //     child: const Text("Master Logician")),
+                if (sudoku.extremeVisible)
+                  TextButton(
+                      onPressed: () => start(context, Difficulty.extreme),
+                      child: Text(
+                        "💀 Master Logician 💀",
+                        style: TextStyle(color: Colors.red.shade900),
+                      )),
               ],
             ),
           ],
