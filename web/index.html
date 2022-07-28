@@ -23,15 +23,24 @@
 
     <!-- iOS meta tags & icons -->
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="viewport" content="initial-scale=1, viewport-fit=cover, width=device-width">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="sudoku">
+    <meta name="theme-color" content="#f9f9f9">
     <link rel="apple-touch-icon" href="icons/196.png">
+    <style>
+      html {
+        min-height: calc(100% + env(safe-area-inset-top));
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+    </style>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="favicon.png" />
 
     <title>sudoku</title>
     <link rel="manifest" href="manifest.json">
+
 
     <script>
       // The value below is injected by flutter build, do not touch.
