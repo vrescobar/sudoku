@@ -208,7 +208,6 @@ class _SudokuPageState extends State<SudokuPage> {
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
-        key: GlobalKey(),
         appBar: AppBar(
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
