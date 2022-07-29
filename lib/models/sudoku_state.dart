@@ -80,8 +80,9 @@ class SudokuState with ChangeNotifier {
   }
 
   bool get gameLost {
-    didMakeAnyErrors = true;
-    return isComplete && innerState != SudokuInnerState.win;
+    var lost = isComplete && innerState != SudokuInnerState.win;
+    if (lost) didMakeAnyErrors = true;
+    return lost;
   }
 
   bool get paused => innerState == SudokuInnerState.paused;
