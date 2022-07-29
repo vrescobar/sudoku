@@ -1,33 +1,26 @@
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import 'package:sudoku/constants.dart';
 import 'package:sudoku/models/sudoku_state.dart';
 import 'package:sudoku/widgets/input_canvas.dart';
 import 'package:sudoku/widgets/scratcher.dart';
 
-class SudokuCell extends StatefulWidget {
+class SudokuCell extends StatelessWidget {
   final int x, y;
   final BoxBorder boxBorder;
-  final SudokuState sudoku;
 
   const SudokuCell(
-      {Key? key,
-      required this.x,
-      required this.y,
-      required this.sudoku,
-      required this.boxBorder})
+      {Key? key, required this.x, required this.y, required this.boxBorder})
       : super(key: key);
-
-  @override
-  State<SudokuCell> createState() => _SudokuCellState();
-}
-
-class _SudokuCellState extends State<SudokuCell> {
-  Widget cellContent = Container();
-
   @override
   Widget build(BuildContext context) {
-    final CellState cs = widget.sudoku.cellState(widget.x, widget.y);
+    final SudokuState sudoku = Provider.of(context);
+    Widget cellContent = Container();
+    final CellState cs = sudoku.cellState(x, y);
     const TextStyle givenCellTextStyle =
         TextStyle(fontSize: 20.0, fontWeight: FontWeight.w300);
     final defaultGuessTextStyle = TextStyle(
@@ -39,24 +32,15 @@ class _SudokuCellState extends State<SudokuCell> {
         defaultGuessTextStyle.copyWith(color: Colors.red);
 
     if (cs.css == DisplayedState.empty) {
-      setState(() {
-        cellContent = Container(
-          key: const ValueKey(1),
-          color: widget.sudoku.hasFocus(widget.x, widget.y)
-              ? Colors.amber.shade50
-              : null,
-          child: InputCanvas(
-            context,
-            waitBeforeDetection: const Duration(seconds: 1),
-            guessCallBack: (_, __, int guess) {
-              if (kDebugMode) {
-                print('Sudoku ${widget.x + 1}:${widget.y + 1} guess $guess');
-              }
-              widget.sudoku.guessValue(guess, widget.x, widget.y);
-            },
-          ),
-        );
-      });
+      cellContent = _EmptyCell(
+        hasFocus: sudoku.hasFocus(x, y),
+        guessCallBack: (_, __, int guess) {
+          if (kDebugMode) {
+            print('Sudoku ${x + 1}:${y + 1} guess $guess');
+          }
+          sudoku.guessValue(guess, x, y);
+        },
+      );
     } else if (cs.css == DisplayedState.given) {
       cellContent = Text(
         cs.num.toString(),
@@ -65,43 +49,21 @@ class _SudokuCellState extends State<SudokuCell> {
     } else if (cs.css == DisplayedState.guessed) {
       var style =
           cs.shouldDisplayWrong ? wrongCellTextStyle : defaultGuessTextStyle;
-      setState(() {
-        cellContent = Container(
-          key: const ValueKey(2),
-          color: widget.sudoku.hasFocus(widget.x, widget.y)
-              ? Colors.amber.shade50
-              : null,
-          child: Scratcher(
-            minForRecognition: Constants.minForRecognition,
-            onScratchEnd: (_) => widget.sudoku.removeGuess(widget.x, widget.y),
-            actionDelay: Constants.delayBetweenTraces,
-            cleanAfter: false,
-            handWrittingAllowed: widget.sudoku.handWrittingAllowed,
-            brush: Paint()
-              ..strokeCap = StrokeCap.round
-              ..isAntiAlias = true
-              ..color = Colors.red.shade300
-              ..strokeWidth = 2.0,
-            child: SizedBox(
-              width: Constants.imageSize,
-              height: Constants.imageSize,
-              child: Center(
-                child: Text(
-                  (cs.guess ?? cs.num).toString(),
-                  style: style..copyWith(backgroundColor: Colors.transparent),
-                ),
-              ),
-            ),
-          ),
-        );
-      });
+      cellContent = _GuessedCell(
+        handWrittingAllowed: sudoku.handWrittingAllowed,
+        onScratchedEnd: (_) => sudoku.removeGuess(x, y),
+        child: Text(
+          (cs.guess ?? cs.num).toString(),
+          style: style..copyWith(backgroundColor: Colors.transparent),
+        ),
+      );
     }
 
     return Container(
       width: Constants.imageSize,
       height: Constants.imageSize,
       decoration: BoxDecoration(
-        border: widget.boxBorder,
+        border: boxBorder,
         shape: BoxShape.rectangle,
       ),
       child: Center(
@@ -117,6 +79,64 @@ class _SudokuCellState extends State<SudokuCell> {
           },
           child: cellContent,
         ),
+      ),
+    );
+  }
+}
+
+class _GuessedCell extends StatelessWidget {
+  final dynamic Function(List<List<Offset>>) onScratchedEnd;
+  final bool handWrittingAllowed;
+  final Widget child;
+
+  const _GuessedCell({
+    Key? key,
+    required this.handWrittingAllowed,
+    required this.onScratchedEnd,
+    required this.child,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scratcher(
+      minForRecognition: Constants.minForRecognition,
+      onScratchEnd: onScratchedEnd,
+      actionDelay: Constants.delayBetweenTraces,
+      cleanAfter: false,
+      handWrittingAllowed: handWrittingAllowed,
+      brush: Paint()
+        ..strokeCap = StrokeCap.round
+        ..isAntiAlias = true
+        ..color = Colors.red.shade300
+        ..strokeWidth = 2.0,
+      child: SizedBox(
+        width: Constants.imageSize,
+        height: Constants.imageSize,
+        child: Center(
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyCell extends StatelessWidget {
+  final bool hasFocus;
+  final dynamic Function(ByteData?, List<dynamic>, int) guessCallBack;
+  const _EmptyCell({
+    Key? key,
+    required this.hasFocus,
+    required this.guessCallBack,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: hasFocus ? Colors.amber.shade50 : null,
+      child: InputCanvas(
+        context,
+        waitBeforeDetection: const Duration(seconds: 1),
+        guessCallBack: guessCallBack,
       ),
     );
   }

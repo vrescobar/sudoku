@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:sudoku/constants.dart';
 import 'package:sudoku/widgets/sudoku_cell.dart';
-import 'package:sudoku/models/sudoku_state.dart';
 
 class Sudoku extends StatelessWidget {
   const Sudoku({Key? key}) : super(key: key);
@@ -52,7 +50,6 @@ class Sudoku extends StatelessWidget {
                     return SudokuCell(
                       x: x,
                       y: y,
-                      sudoku: Provider.of<SudokuState>(context, listen: true),
                       boxBorder: Border(
                         top: top ?? defaultBorder,
                         bottom: bottom ?? defaultBorder,

@@ -19,7 +19,7 @@ class Scratcher extends StatefulWidget {
     Key? key,
     this.child,
     required this.onScratchEnd,
-    this.actionDelay = const Duration(seconds: 2),
+    required this.actionDelay,
     required this.brush,
     this.cleanAfter = true,
     required this.minForRecognition,
@@ -60,9 +60,11 @@ class _ScratcherState extends State<Scratcher> {
         if (widget.handWrittingAllowed ||
             details.kind == PointerDeviceKind.stylus) {
           timerTakeAction?.cancel();
-          setState(() {
-            points.add(details.localPosition);
-          });
+          if (mounted) {
+            setState(() {
+              points.add(details.localPosition);
+            });
+          }
         }
       },
       onPointerUp: (details) async {
@@ -77,7 +79,7 @@ class _ScratcherState extends State<Scratcher> {
             if (!isSmaller(lines, widget.minForRecognition)) {
               widget.onScratchEnd(myLines);
             }
-            if (widget.cleanAfter) {
+            if (mounted && widget.cleanAfter) {
               setState(() {
                 lines = [];
                 points = [];

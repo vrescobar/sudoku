@@ -11,6 +11,7 @@ import 'package:sudoku/widgets/overlay_blurred.dart';
 import 'package:sudoku/widgets/scale_adjuster.dart';
 import 'package:sudoku/widgets/sudoku.dart';
 import 'package:phlox_animations/phlox_animations.dart';
+import 'package:sudoku/widgets/timer_runs.dart';
 
 class SudokuPage extends StatefulWidget {
   final Difficulty difficulty;
@@ -24,14 +25,7 @@ class SudokuPage extends StatefulWidget {
 }
 
 class _SudokuPageState extends State<SudokuPage> {
-  bool isPaused = false;
-  bool blurrGame = false;
-  bool confettiPlaying = true;
-  Timer? timer;
-  int secondsPassed = 0;
-  int seconds = 0;
-  int minutes = 0;
-  int hours = 0;
+  bool confettiPlaying = false;
 
   ConfettiController? _confettiController;
 
@@ -40,9 +34,6 @@ class _SudokuPageState extends State<SudokuPage> {
 
   @override
   void initState() {
-    timer ??= Timer.periodic(const Duration(seconds: 1), (Timer t) {
-      handleTick();
-    });
     _confettiController?.addListener(() {
       confettiPlaying =
           _confettiController?.state == ConfettiControllerState.playing;
@@ -53,28 +44,12 @@ class _SudokuPageState extends State<SudokuPage> {
   @override
   void dispose() {
     _confettiController?.dispose();
-    dimensionsChanged.dispose();
-    timer?.cancel();
     super.dispose();
   }
 
-  void handleTick() {
-    if (!isPaused) {
-      setState(() {
-        secondsPassed = secondsPassed + 1;
-        seconds = secondsPassed % 60;
-        minutes = secondsPassed ~/ 60;
-        hours = secondsPassed ~/ (60 * 60);
-      });
-    }
-  }
-
   Future<bool> _onWillPop() async {
-    setState(() {
-      blurrGame = true;
-      isPaused = true;
-    });
     var sudoku = Provider.of<SudokuState>(context, listen: false);
+    sudoku.isPaused = true;
     if (sudoku.gameWon) {
       sudoku.endGame = true;
       Navigator.of(context).pop(true);
@@ -91,9 +66,7 @@ class _SudokuPageState extends State<SudokuPage> {
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop(false);
-                  setState(() {
-                    blurrGame = false;
-                  });
+                  sudoku.isPaused = false;
                 },
                 child: const Text('Cancel'),
               ),
@@ -107,10 +80,7 @@ class _SudokuPageState extends State<SudokuPage> {
             ],
           ),
         ).whenComplete(() {
-          setState(() {
-            blurrGame = false;
-            isPaused = false;
-          });
+          sudoku.isPaused = false;
         })) ??
         false;
   }
@@ -129,11 +99,7 @@ class _SudokuPageState extends State<SudokuPage> {
                     IconButton(
                       iconSize: 35,
                       onPressed: () {
-                        setState(() {
-                          blurrGame = false;
-                          isPaused = false;
-                          sudoku.paused = false;
-                        });
+                        sudoku.isPaused = false;
                         Navigator.of(context).pop(false);
                       },
                       icon: const Icon(Icons.play_arrow),
@@ -148,7 +114,6 @@ class _SudokuPageState extends State<SudokuPage> {
         false;
   }
 
-  ValueNotifier<bool> dimensionsChanged = ValueNotifier<bool>(true);
   @override
   Widget build(BuildContext context) {
     final sudoku = Provider.of<SudokuState>(context, listen: true);
@@ -157,6 +122,7 @@ class _SudokuPageState extends State<SudokuPage> {
     int amountConfetti;
     Duration confettiDuration;
     sudoku.onWin = _confettiController?.play;
+
     switch (widget.difficulty) {
       case Difficulty.debug:
         difficulty = "Debug";
@@ -201,17 +167,9 @@ class _SudokuPageState extends State<SudokuPage> {
       iconSize: 35,
       onPressed: () {
         if (sudoku.paused) {
-          setState(() {
-            blurrGame = false;
-            isPaused = false;
-            sudoku.paused = false;
-          });
+          sudoku.isPaused = false;
         } else {
-          setState(() {
-            blurrGame = true;
-            isPaused = true;
-            sudoku.paused = true;
-          });
+          sudoku.isPaused = true;
           alertPausedGame(sudoku);
         }
       },
@@ -219,14 +177,6 @@ class _SudokuPageState extends State<SudokuPage> {
         sudoku.paused ? Icons.play_arrow : Icons.pause,
       ),
     );
-    if (sudoku.gameWon) {
-      setState(() {
-        isPaused = true;
-      });
-    }
-    Widget pageTitle = (MediaQuery.of(context).size.width >= 600)
-        ? Text('$difficulty game')
-        : Container();
 
     Widget congratulations = FittedBox(
         alignment: AlignmentDirectional.topCenter,
@@ -263,15 +213,16 @@ class _SudokuPageState extends State<SudokuPage> {
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              pageTitle,
+              if (MediaQuery.of(context).size.width >= 600)
+                Text('$difficulty game'),
               Row(
                 children: [
                   handTouchAllowed,
                   zoomLock,
                   if (!sudoku.gameWon) pauseButton,
-                  Text([hours, minutes, seconds]
-                      .map((e) => e.toString().padLeft(2, '0'))
-                      .join(':')),
+                  const TimerRuns(
+                    key: GlobalObjectKey("sudoku_timer"),
+                  ),
                 ],
               ),
             ],
@@ -283,49 +234,46 @@ class _SudokuPageState extends State<SudokuPage> {
               scalable: sudoku.scaleMode,
               child: Container(
                 color: Colors.white70,
-                child: ValueListenableBuilder(
-                    valueListenable: dimensionsChanged,
-                    builder: (BuildContext context, bool value, Widget? child) {
-                      oldSize ??= MediaQuery.of(context).size;
-                      oldOrientation ??= newOrientation;
+                child: Builder(builder: (BuildContext context) {
+                  oldSize ??= MediaQuery.of(context).size;
+                  oldOrientation ??= newOrientation;
 
-                      var size = MediaQuery.of(context).size;
-                      var orientation = newOrientation;
+                  var size = MediaQuery.of(context).size;
+                  var orientation = newOrientation;
 
-                      dimensionsChanged.value =
-                          !(size == oldSize && orientation == oldOrientation);
-                      if (value) {
-                        sudoku.resize(context);
-                      }
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Positioned(
-                            left: sudoku.left,
-                            top: sudoku.top,
-                            child: Transform.scale(
-                              scale: sudoku.scaleFactor,
-                              child: const Sudoku(),
-                            ),
+                  if (!(size == oldSize && orientation == oldOrientation)) {
+                    oldSize = size;
+                    oldOrientation = orientation;
+                    sudoku.resize(context);
+                  }
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Positioned(
+                        left: sudoku.left,
+                        top: sudoku.top,
+                        child: Transform.scale(
+                          scale: sudoku.scaleFactor,
+                          child: const Sudoku(),
+                        ),
+                      ),
+                      if (sudoku.isPaused && !sudoku.gameWon)
+                        OverlayBlurred(child: Container()),
+                      congratulations,
+                      if (sudoku.gameWon)
+                        Center(
+                          child: ConfettiWidget(
+                            confettiController: _confettiController!,
+                            blastDirection: -pi / 2, // radial value - LEFT
+                            numberOfParticles: amountConfetti,
+                            // particleDrag: 0.05, // apply drag to the confetti
+                            emissionFrequency: 0.01, // how often it should emit
+                            gravity: 0.05, // gravity - or fall speed
                           ),
-                          if (blurrGame) OverlayBlurred(child: Container()),
-                          congratulations,
-                          if (_confettiController != null)
-                            Center(
-                              child: ConfettiWidget(
-                                confettiController: _confettiController!,
-                                blastDirection: -pi / 2, // radial value - LEFT
-                                numberOfParticles: amountConfetti,
-
-                                // particleDrag: 0.05, // apply drag to the confetti
-                                emissionFrequency:
-                                    0.01, // how often it should emit
-                                gravity: 0.05, // gravity - or fall speed
-                              ),
-                            )
-                        ],
-                      );
-                    }),
+                        )
+                    ],
+                  );
+                }),
               ),
             );
           },

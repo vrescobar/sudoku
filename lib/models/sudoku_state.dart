@@ -57,17 +57,28 @@ class SudokuState with ChangeNotifier {
   bool endGame = true;
   bool _scaleMode = false;
   bool _handWrittingAllowed = false;
+  bool _isPaused = false;
 
   set scaleMode(bool val) {
     _scaleMode = val;
     notifyListeners();
   }
 
-  bool get scaleMode {
-    return _scaleMode;
+  bool get isPaused => _isPaused;
+  set isPaused(val) {
+    _isPaused = val;
+    notifyListeners();
   }
 
-  bool get gameWon => isComplete && innerState == SudokuInnerState.win;
+  bool get scaleMode => _scaleMode;
+  bool get gameWon {
+    var won = isComplete && innerState == SudokuInnerState.win;
+    if (won) {
+      _isPaused = true;
+    }
+    return won;
+  }
+
   bool get gameLost {
     didMakeAnyErrors = true;
     return isComplete && innerState != SudokuInnerState.win;
@@ -189,6 +200,7 @@ class SudokuState with ChangeNotifier {
   }
 
   reinitialize(context, {required Difficulty difficulty}) {
+    _isPaused = false;
     innerState = SudokuInnerState.started;
     gameDifficulty = difficulty;
     lastFocusX = 10;
