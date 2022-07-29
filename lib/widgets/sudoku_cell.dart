@@ -50,6 +50,7 @@ class SudokuCell extends StatelessWidget {
       var style =
           cs.shouldDisplayWrong ? wrongCellTextStyle : defaultGuessTextStyle;
       cellContent = _GuessedCell(
+        hasFocus: sudoku.hasFocus(x, y),
         handWrittingAllowed: sudoku.handWrittingAllowed,
         onScratchedEnd: (_) => sudoku.removeGuess(x, y),
         child: Text(
@@ -85,35 +86,40 @@ class SudokuCell extends StatelessWidget {
 }
 
 class _GuessedCell extends StatelessWidget {
+  final bool hasFocus;
   final dynamic Function(List<List<Offset>>) onScratchedEnd;
   final bool handWrittingAllowed;
   final Widget child;
 
   const _GuessedCell({
     Key? key,
-    required this.handWrittingAllowed,
+    required this.hasFocus,
     required this.onScratchedEnd,
+    required this.handWrittingAllowed,
     required this.child,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Scratcher(
-      minForRecognition: Constants.minForRecognition,
-      onScratchEnd: onScratchedEnd,
-      actionDelay: Constants.delayBetweenTraces,
-      cleanAfter: false,
-      handWrittingAllowed: handWrittingAllowed,
-      brush: Paint()
-        ..strokeCap = StrokeCap.round
-        ..isAntiAlias = true
-        ..color = Colors.red.shade300
-        ..strokeWidth = 2.0,
-      child: SizedBox(
-        width: Constants.imageSize,
-        height: Constants.imageSize,
-        child: Center(
-          child: child,
+    return Container(
+      color: hasFocus ? Colors.amber.shade50 : null,
+      child: Scratcher(
+        minForRecognition: Constants.minForRecognition,
+        onScratchEnd: onScratchedEnd,
+        actionDelay: Constants.delayBetweenTraces,
+        cleanAfter: false,
+        handWrittingAllowed: handWrittingAllowed,
+        brush: Paint()
+          ..strokeCap = StrokeCap.round
+          ..isAntiAlias = true
+          ..color = Colors.red.shade300
+          ..strokeWidth = 2.0,
+        child: SizedBox(
+          width: Constants.imageSize,
+          height: Constants.imageSize,
+          child: Center(
+            child: child,
+          ),
         ),
       ),
     );
