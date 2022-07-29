@@ -157,11 +157,11 @@ class _SudokuPageState extends State<SudokuPage> {
       action: () => sudoku.handWrittingAllowed = !sudoku.handWrittingAllowed,
       functionIcon: Icons.touch_app_outlined,
     );
-    final zoomLock = LockableButton(
-      action: () => sudoku.scaleMode = !sudoku.scaleMode,
-      functionIcon: Icons.zoom_in_sharp,
-      activeCondition: sudoku.scaleMode,
-    );
+    // final zoomLock = LockableButton(
+    //   action: () => sudoku.scaleMode = !sudoku.scaleMode,
+    //   functionIcon: Icons.zoom_in_sharp,
+    //   activeCondition: sudoku.scaleMode,
+    // );
 
     var pauseButton = IconButton(
       iconSize: 35,
@@ -218,7 +218,7 @@ class _SudokuPageState extends State<SudokuPage> {
               Row(
                 children: [
                   handTouchAllowed,
-                  zoomLock,
+                  // zoomLock,
                   if (!sudoku.gameWon) pauseButton,
                   const TimerRuns(
                     key: GlobalObjectKey("sudoku_timer"),
