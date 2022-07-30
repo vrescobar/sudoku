@@ -83,6 +83,7 @@ class _SudokuPageState extends State<SudokuPage> {
   }
 
   Future<bool> alertPausedGame(SudokuState sudoku) async {
+    // clicking out is still pause
     return (await showDialog(
           context: context,
           builder: (context) => AlertDialog(
@@ -108,7 +109,7 @@ class _SudokuPageState extends State<SudokuPage> {
             ],
           ),
         )) ??
-        false;
+        true;
   }
 
   @override
@@ -162,16 +163,16 @@ class _SudokuPageState extends State<SudokuPage> {
 
     var pauseButton = IconButton(
       iconSize: 35,
-      onPressed: () {
-        if (sudoku.paused) {
+      onPressed: () async {
+        if (sudoku.isPaused) {
           sudoku.isPaused = false;
         } else {
           sudoku.isPaused = true;
-          alertPausedGame(sudoku);
+          sudoku.isPaused = await alertPausedGame(sudoku);
         }
       },
       icon: Icon(
-        sudoku.paused ? Icons.play_arrow : Icons.pause,
+        sudoku.isPaused ? Icons.play_arrow : Icons.pause,
       ),
     );
 

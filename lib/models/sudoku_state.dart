@@ -205,8 +205,6 @@ class SudokuState with ChangeNotifier {
     return lost;
   }
 
-  bool get paused => innerState == SudokuInnerState.paused;
-
   List<List<int>> get values {
     List<List<int>> vals = [];
     for (int x = 0; x < 9; x++) {
