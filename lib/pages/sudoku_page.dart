@@ -14,11 +14,9 @@ import 'package:phlox_animations/phlox_animations.dart';
 import 'package:sudoku/widgets/timer_runs.dart';
 
 class SudokuPage extends StatefulWidget {
-  final Difficulty difficulty;
-
   static var pageRoute = "/sudoku";
 
-  const SudokuPage(this.difficulty, {Key? key}) : super(key: key);
+  const SudokuPage({Key? key}) : super(key: key);
 
   @override
   State<SudokuPage> createState() => _SudokuPageState();
@@ -72,7 +70,6 @@ class _SudokuPageState extends State<SudokuPage> {
               ),
               TextButton(
                 onPressed: () {
-                  sudoku.endGame = true;
                   Navigator.of(context).pop(true);
                 },
                 child: const Text('Exit'),
@@ -123,7 +120,7 @@ class _SudokuPageState extends State<SudokuPage> {
     Duration confettiDuration;
     sudoku.onWin = _confettiController?.play;
 
-    switch (widget.difficulty) {
+    switch (sudoku.gameDifficulty) {
       case Difficulty.debug:
         difficulty = "Debug";
         amountConfetti = 20;

@@ -45,8 +45,7 @@ class _MyAppState extends State<MyApp> {
         DifficultyPage.pageRoute: (context) => const DifficultyPage(),
         if (kDebugMode) DebugPage.pageRoute: (context) => const DebugPage(),
         SudokuPage.pageRoute: (context) {
-          var args = ModalRoute.of(context)?.settings.arguments as Difficulty?;
-          return SudokuPage(args ?? Difficulty.debug);
+          return const SudokuPage();
         },
       },
       debugShowCheckedModeBanner: kDebugMode,

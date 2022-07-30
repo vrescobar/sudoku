@@ -8,19 +8,25 @@ import 'package:sudoku/pages/debug_page.dart';
 import 'package:sudoku/pages/sudoku_page.dart';
 import 'package:sudoku/widgets/show_version.dart';
 
-class DifficultyPage extends StatelessWidget {
+class DifficultyPage extends StatefulWidget {
   static var pageRoute = "/";
   const DifficultyPage({Key? key}) : super(key: key);
 
-  start(context, Difficulty d) {
-    Provider.of<SudokuState>(context, listen: false)
-        .reinitialize(context, difficulty: d);
-    Navigator.of(context).pushNamed(
-      SudokuPage.pageRoute,
-      arguments: d,
-    );
-  }
+  @override
+  State<DifficultyPage> createState() => _DifficultyPageState();
+}
 
+start(context, Difficulty d) {
+  Provider.of<SudokuState>(context, listen: false)
+      .reinitialize(context, difficulty: d);
+  Navigator.of(context).pushNamed(SudokuPage.pageRoute);
+}
+
+continueGame(context, SudokuState sudoku) {
+  Navigator.of(context).pushNamed(SudokuPage.pageRoute);
+}
+
+class _DifficultyPageState extends State<DifficultyPage> {
   @override
   Widget build(BuildContext context) {
     var sudoku = Provider.of<SudokuState>(context);
@@ -75,11 +81,32 @@ class DifficultyPage extends StatelessWidget {
                         )),
                   ),
                 ),
-              const SizedBox(height: 32),
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Select your difficulty'),
+                  const SizedBox(height: 32),
+                  FutureBuilder<bool>(
+                      // first time reload from memory.
+                      // Every other build only ask the endGame status
+                      future: sudoku.restoreGame(context),
+                      builder: (context, asyncPrefs) {
+                        if (sudoku.endGame) {
+                          return const Text('Select your difficulty');
+                        } else {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text('Select your difficulty or'),
+                              TextButton(
+                                  onPressed: () =>
+                                      continueGame(context, sudoku),
+                                  child: const Text("continue last game?")),
+                            ],
+                          );
+                        }
+                        // asyncData.data.get("state")
+                      }),
                   const SizedBox(height: 32),
                   if (kDebugMode)
                     TextButton(

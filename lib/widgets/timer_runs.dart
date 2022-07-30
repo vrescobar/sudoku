@@ -14,7 +14,6 @@ class TimerRuns extends StatefulWidget {
 
 class _TimerRunsState extends State<TimerRuns> {
   Timer? timer;
-  int secondsPassed = 0;
   int seconds = 0;
   int minutes = 0;
   int hours = 0;
@@ -35,8 +34,9 @@ class _TimerRunsState extends State<TimerRuns> {
 
   void handleTick() {
     if (!(sudoku?.isPaused ?? true)) {
+      var secondsPassed = ((sudoku?.secondsPassed) ?? 0) + 1;
+      sudoku?.secondsPassed = secondsPassed;
       setState(() {
-        secondsPassed = secondsPassed + 1;
         seconds = secondsPassed % 60;
         minutes = secondsPassed ~/ 60;
         hours = secondsPassed ~/ (60 * 60);
@@ -47,7 +47,7 @@ class _TimerRunsState extends State<TimerRuns> {
   SudokuState? sudoku;
   @override
   Widget build(BuildContext context) {
-    sudoku ??= Provider.of(context);
+    sudoku ??= Provider.of<SudokuState>(context);
 
     return Text([hours, minutes, seconds]
         .map((e) => e.toString().padLeft(2, '0'))
