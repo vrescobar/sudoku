@@ -48,7 +48,6 @@ class Sudoku extends StatelessWidget {
                     }
 
                     return SudokuCell(
-                      key: GlobalObjectKey('cell $x $y'),
                       x: x,
                       y: y,
                       boxBorder: Border(

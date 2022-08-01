@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:phlox_animations/phlox_animations.dart';
 import 'package:provider/provider.dart';
+import 'package:sudoku/models/cell_model.dart';
 
 import 'package:sudoku/models/sudoku_state.dart';
 import 'package:sudoku/pages/debug_page.dart';

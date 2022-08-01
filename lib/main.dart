@@ -37,9 +37,9 @@ class _MyAppState extends State<MyApp> {
         primarySwatch: Colors.blue,
       ),
       builder: (context, Widget? child) {
-        // Thanks to the builder the WebView is initialized only once
-        // in the whole app
-        return WebViewTFLite(child: child ?? Container());
+        return WebViewTFLite(
+          child: child ?? Container(),
+        );
       },
       routes: {
         DifficultyPage.pageRoute: (context) => const DifficultyPage(),

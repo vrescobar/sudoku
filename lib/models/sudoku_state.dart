@@ -1,6 +1,4 @@
 // ignore_for_file: depend_on_referenced_packages
-
-import 'dart:convert';
 import 'package:async/async.dart' show AsyncMemoizer;
 
 import 'package:flutter/foundation.dart';
@@ -9,72 +7,8 @@ import 'package:quiver/iterables.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:sudoku/constants.dart';
+import 'package:sudoku/models/cell_model.dart';
 import 'package:sudoku_solver_generator/sudoku_solver_generator.dart';
-
-enum DisplayedState { empty, given, guessed }
-
-DisplayedState deserializeDisplayedState(int i) => DisplayedState.values[i];
-int serializeDisplayedState(DisplayedState ds) =>
-    DisplayedState.values.indexOf(ds);
-
-enum Difficulty { debug, easy, medium, difficult, extreme }
-
-Difficulty difficultyDeserialize(int code) => Difficulty.values[code];
-
-int difficultySerialize(Difficulty gameDifficulty) =>
-    Difficulty.values.indexOf(gameDifficulty);
-
-enum SudokuInnerState { started, paused, win }
-
-SudokuInnerState deserializeInnerState(int i) => SudokuInnerState.values[i];
-
-int serializeInnerState(SudokuInnerState innerState) =>
-    SudokuInnerState.values.indexOf(innerState);
-
-class CellState {
-  final int num;
-  DisplayedState css;
-  bool shouldDisplayWrong = false;
-
-  int? guess;
-  CellState(this.num, this.css);
-
-  showValue() {
-    css = DisplayedState.given;
-  }
-
-  void addGuess(int value) {
-    shouldDisplayWrong = false;
-    css = DisplayedState.guessed;
-    guess = value;
-  }
-
-  bool get correctGuess {
-    return guess == num;
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'num': num,
-      'css': serializeDisplayedState(css),
-      'shouldDisplayWrong': shouldDisplayWrong,
-      'guess': guess,
-    };
-  }
-
-  factory CellState.fromMap(Map<String, dynamic> map) {
-    var cs = CellState(
-        map['num']?.toInt() ?? 0, deserializeDisplayedState(map['css']!));
-    cs.shouldDisplayWrong = map['shouldDisplayWrong'] ?? false;
-    cs.guess = map['guess']?.toInt();
-    return cs;
-  }
-
-  String toJson() => json.encode(toMap());
-
-  factory CellState.fromJson(String source) =>
-      CellState.fromMap(json.decode(source));
-}
 
 class SudokuState with ChangeNotifier {
   bool extremeVisible = false;

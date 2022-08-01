@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sudoku/models/cell_model.dart';
 
 import 'package:sudoku/models/sudoku_state.dart';
 import 'package:sudoku/widgets/lockable_button.dart';

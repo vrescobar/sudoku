@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:sudoku/constants.dart';
+import 'package:sudoku/models/cell_model.dart';
 import 'package:sudoku/models/sudoku_state.dart';
 import 'package:sudoku/widgets/input_canvas.dart';
 import 'package:sudoku/widgets/scratcher.dart';
@@ -33,6 +34,7 @@ class SudokuCell extends StatelessWidget {
 
     if (cs.css == DisplayedState.empty) {
       cellContent = _EmptyCell(
+        key: Key('cell $x $y'),
         guessCallBack: (_, __, int guess) {
           if (kDebugMode) {
             print('Sudoku ${x + 1}:${y + 1} guess $guess');
@@ -49,6 +51,7 @@ class SudokuCell extends StatelessWidget {
       var style =
           cs.shouldDisplayWrong ? wrongCellTextStyle : defaultGuessTextStyle;
       cellContent = _GuessedCell(
+        key: Key('cell $x $y'),
         handWrittingAllowed: sudoku.handWrittingAllowed,
         onScratchedEnd: (_) => sudoku.removeGuess(x, y),
         child: Text(
