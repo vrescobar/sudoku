@@ -1,11 +1,11 @@
 // ignore_for_file: depend_on_referenced_packages
-import 'package:async/async.dart' show AsyncMemoizer;
+import 'dart:isolate';
 
+import 'package:async/async.dart' show AsyncMemoizer;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:quiver/iterables.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:sudoku/constants.dart';
 import 'package:sudoku/models/cell_model.dart';
 import 'package:sudoku_solver_generator/sudoku_solver_generator.dart';
@@ -13,12 +13,10 @@ import 'package:sudoku_solver_generator/sudoku_solver_generator.dart';
 class SudokuState with ChangeNotifier {
   bool extremeVisible = false;
   bool _endGame = true;
-  int secondsPassed = 0;
   int lastFocusX = 10;
   int lastFocusY = 10;
   bool _scaleMode = false;
   bool _handWrittingAllowed = false;
-  bool _isPaused = false;
   bool didMakeAnyErrors = false;
   Difficulty gameDifficulty = Difficulty.easy;
   SudokuInnerState innerState = SudokuInnerState.started;
@@ -26,22 +24,36 @@ class SudokuState with ChangeNotifier {
 
   SudokuState();
   void saveGame() {
-    prefs.then((p) {
-      p.setBool("extremeVisible", extremeVisible);
-      p.setBool("_endGame", _endGame);
-      p.setInt("secondsPassed", secondsPassed);
-      p.setInt("lastFocusX", lastFocusX);
-      p.setInt("lastFocusY", lastFocusY);
-      p.setBool("_scaleMode", _scaleMode);
-      p.setBool("_handWrittingAllowed", _handWrittingAllowed);
-      p.setBool("_isPaused", _isPaused);
-      p.setBool("didMakeAnyErrors", didMakeAnyErrors);
-      p.setInt("gameDifficulty", difficultySerialize(gameDifficulty));
-      p.setInt("innerState", serializeInnerState(innerState));
-      List<String> ls =
-          concat(_values).map((CellState el) => el.toJson()).toList();
-      p.setStringList("_values", ls);
-    });
+    Isolate.spawn(
+      (Map<String, dynamic> m) {
+        var sp = SharedPreferences.getInstance();
+        sp.then((p) {
+          p.setBool("extremeVisible", m["extremeVisible"]!);
+          p.setBool("_endGame", m["_endGame"]!);
+          p.setInt("lastFocusX", m["lastFocusX"]!);
+          p.setInt("lastFocusY", m["lastFocusY"]!);
+          p.setBool("_scaleMode", m["_scaleMode"]!);
+          p.setBool("_handWrittingAllowed", m["_handWrittingAllowed"]!);
+          p.setBool("didMakeAnyErrors", m["didMakeAnyErrors"]!);
+          p.setInt("gameDifficulty", m["difficultySerialize"]!);
+          p.setInt("innerState", m["serializeInnerState"]!);
+          p.setStringList("_values", m["ls"]);
+        });
+      },
+      {
+        "extremeVisible": extremeVisible,
+        "_endGame": _endGame,
+        "lastFocusX": lastFocusX,
+        "lastFocusY": lastFocusY,
+        "_scaleMode": _scaleMode,
+        "_handWrittingAllowed": _handWrittingAllowed,
+        "didMakeAnyErrors": didMakeAnyErrors,
+        "difficultySerialize": difficultySerialize(gameDifficulty),
+        "serializeInnerState": serializeInnerState(innerState),
+        "ls": concat(_values).map((CellState el) => el.toJson()).toList(),
+      },
+      debugName: "Save Sudoku Game",
+    );
   }
 
   final AsyncMemoizer _memoizer = AsyncMemoizer();
@@ -53,18 +65,16 @@ class SudokuState with ChangeNotifier {
       If it is not possible or the previous game has finished will set
       all to default values and return false;
      */
-    var p = await prefs;
+    var p = await SharedPreferences.getInstance();
     resize(context);
-    await _memoizer.runOnce(() {
+    await _memoizer.runOnce(() async {
       try {
         extremeVisible = p.getBool("extremeVisible") ?? false;
         _endGame = p.getBool("_endGame") ?? true;
-        secondsPassed = p.getInt("secondsPassed") ?? 0;
         lastFocusX = p.getInt("lastFocusX") ?? 10;
         lastFocusY = p.getInt("lastFocusY") ?? 10;
         _scaleMode = p.getBool("_scaleMode") ?? false;
         _handWrittingAllowed = p.getBool("_handWrittingAllowed") ?? false;
-        _isPaused = p.getBool("_isPaused") ?? false;
         didMakeAnyErrors = p.getBool("didMakeAnyErrors") ?? false;
         // ignore: non_constant_identifier_names
         gameDifficulty =
@@ -74,7 +84,6 @@ class SudokuState with ChangeNotifier {
             (p.getStringList("_values") ?? []).map(CellState.fromJson).toList();
 
         _values = partition(tmpValues, 9).toList();
-
         return !endGame;
       } catch (_) {
         _endGame = true;
@@ -85,7 +94,7 @@ class SudokuState with ChangeNotifier {
 
   set endGame(val) {
     _endGame = val;
-    prefs.then((p) {
+    SharedPreferences.getInstance().then((p) {
       p.setBool("_endGame", _endGame);
       notifyListeners();
     });
@@ -93,7 +102,8 @@ class SudokuState with ChangeNotifier {
 
   bool get endGame => _endGame;
   Future<bool> get lastGameUnfinished async {
-    bool unfinished = (await prefs).getBool('_endGame') ?? false;
+    bool unfinished =
+        (await SharedPreferences.getInstance()).getBool('_endGame') ?? false;
     return unfinished;
   }
 
@@ -107,17 +117,8 @@ class SudokuState with ChangeNotifier {
     notifyListeners();
   }
 
-  final Future<SharedPreferences> prefs =
-      (() async => await SharedPreferences.getInstance())();
-
   set scaleMode(bool val) {
     _scaleMode = val;
-    notifyListeners();
-  }
-
-  bool get isPaused => _isPaused;
-  set isPaused(val) {
-    _isPaused = val;
     notifyListeners();
   }
 
@@ -125,7 +126,6 @@ class SudokuState with ChangeNotifier {
   bool get gameWon {
     var won = isComplete && innerState == SudokuInnerState.win;
     if (won) {
-      _isPaused = true;
       endGame = true;
     }
     return won;
@@ -238,8 +238,8 @@ class SudokuState with ChangeNotifier {
       innerState = SudokuInnerState.win;
       if (gameDifficulty == Difficulty.difficult && !didMakeAnyErrors) {
         extremeVisible = true;
-        var p = await prefs;
-        p.setBool("extremeVisible", true);
+        SharedPreferences.getInstance()
+            .then((p) => p.setBool("extremeVisible", true));
       }
       if (onWin != null) onWin!();
     }
@@ -257,9 +257,7 @@ class SudokuState with ChangeNotifier {
   }
 
   SudokuState reinitialize(context, {required Difficulty difficulty}) {
-    secondsPassed = 0;
     endGame = false;
-    _isPaused = false;
     innerState = SudokuInnerState.started;
     gameDifficulty = difficulty;
     lastFocusX = 10;

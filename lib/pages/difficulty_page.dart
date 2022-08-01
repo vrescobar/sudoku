@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:sudoku/models/cell_model.dart';
 
 import 'package:sudoku/models/sudoku_state.dart';
+import 'package:sudoku/models/timer_state.dart';
 import 'package:sudoku/pages/debug_page.dart';
 import 'package:sudoku/pages/sudoku_page.dart';
 import 'package:sudoku/widgets/show_version.dart';
@@ -20,10 +21,14 @@ class DifficultyPage extends StatefulWidget {
 start(context, Difficulty d) {
   Provider.of<SudokuState>(context, listen: false)
       .reinitialize(context, difficulty: d);
+  Provider.of<TimerState>(context, listen: false).restartTimer();
+  Provider.of<TimerState>(context, listen: false).isPaused = false;
   Navigator.of(context).pushNamed(SudokuPage.pageRoute);
 }
 
 continueGame(context, SudokuState sudoku) {
+  Provider.of<TimerState>(context, listen: false).restoreTimer();
+  Provider.of<TimerState>(context, listen: false).isPaused = false;
   Navigator.of(context).pushNamed(SudokuPage.pageRoute);
 }
 

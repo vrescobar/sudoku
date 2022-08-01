@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:sudoku/models/cell_model.dart';
 
 import 'package:sudoku/models/sudoku_state.dart';
+import 'package:sudoku/models/timer_state.dart';
 import 'package:sudoku/widgets/lockable_button.dart';
 import 'package:sudoku/widgets/overlay_blurred.dart';
 import 'package:sudoku/widgets/scale_adjuster.dart';
@@ -48,12 +49,13 @@ class _SudokuPageState extends State<SudokuPage> {
 
   Future<bool> _onWillPop() async {
     var sudoku = Provider.of<SudokuState>(context, listen: false);
-    sudoku.isPaused = true;
     if (sudoku.gameWon) {
+      Provider.of<TimerState>(context, listen: false).isPaused = true;
       sudoku.endGame = true;
       Navigator.of(context).pop(true);
       return true;
     }
+    final tc = Provider.of<TimerState>(context, listen: false);
     return (await showDialog(
           context: context,
           builder: (context) => AlertDialog(
@@ -65,7 +67,7 @@ class _SudokuPageState extends State<SudokuPage> {
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop(false);
-                  sudoku.isPaused = false;
+                  tc.isPaused = false;
                 },
                 child: const Text('Cancel'),
               ),
@@ -78,13 +80,14 @@ class _SudokuPageState extends State<SudokuPage> {
             ],
           ),
         ).whenComplete(() {
-          sudoku.isPaused = false;
+          tc.isPaused = false;
         })) ??
         false;
   }
 
-  Future<bool> alertPausedGame(SudokuState sudoku) async {
+  Future<bool> alertPausedGame() async {
     // clicking out is still pause
+    final tc = Provider.of<TimerState>(context, listen: false);
     return (await showDialog(
           context: context,
           builder: (context) => AlertDialog(
@@ -98,7 +101,7 @@ class _SudokuPageState extends State<SudokuPage> {
                     IconButton(
                       iconSize: 35,
                       onPressed: () {
-                        sudoku.isPaused = false;
+                        tc.isPaused = false;
                         Navigator.of(context).pop(false);
                       },
                       icon: const Icon(Icons.play_arrow),
@@ -116,6 +119,7 @@ class _SudokuPageState extends State<SudokuPage> {
   @override
   Widget build(BuildContext context) {
     final sudoku = Provider.of<SudokuState>(context, listen: true);
+    final tc = Provider.of<TimerState>(context, listen: false);
 
     String difficulty;
     int amountConfetti;
@@ -165,15 +169,15 @@ class _SudokuPageState extends State<SudokuPage> {
     var pauseButton = IconButton(
       iconSize: 35,
       onPressed: () async {
-        if (sudoku.isPaused) {
-          sudoku.isPaused = false;
+        if (tc.isPaused) {
+          tc.isPaused = false;
         } else {
-          sudoku.isPaused = true;
-          sudoku.isPaused = await alertPausedGame(sudoku);
+          tc.isPaused = true;
+          tc.isPaused = await alertPausedGame();
         }
       },
       icon: Icon(
-        sudoku.isPaused ? Icons.play_arrow : Icons.pause,
+        tc.isPaused ? Icons.play_arrow : Icons.pause,
       ),
     );
 
@@ -255,7 +259,9 @@ class _SudokuPageState extends State<SudokuPage> {
                           child: const Sudoku(),
                         ),
                       ),
-                      if (sudoku.isPaused && !sudoku.gameWon)
+                      if (Provider.of<TimerState>(context, listen: true)
+                              .isPaused &&
+                          !sudoku.gameWon)
                         OverlayBlurred(child: Container()),
                       congratulations,
                       if (sudoku.gameWon)

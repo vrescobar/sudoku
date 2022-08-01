@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sudoku/models/sudoku_state.dart';
+import 'package:sudoku/models/timer_state.dart';
 
 class TimerRuns extends StatefulWidget {
   const TimerRuns({
@@ -33,9 +34,11 @@ class _TimerRunsState extends State<TimerRuns> {
   }
 
   void handleTick() {
-    if (!(sudoku?.isPaused ?? true)) {
-      var secondsPassed = ((sudoku?.secondsPassed) ?? 0) + 1;
-      sudoku?.secondsPassed = secondsPassed;
+    final tc = Provider.of<TimerState>(context, listen: false);
+
+    if (!tc.isPaused) {
+      var secondsPassed = tc.secondsPassed + 1;
+      tc.secondsPassed = secondsPassed;
       setState(() {
         seconds = secondsPassed % 60;
         minutes = secondsPassed ~/ 60;
@@ -47,8 +50,6 @@ class _TimerRunsState extends State<TimerRuns> {
   SudokuState? sudoku;
   @override
   Widget build(BuildContext context) {
-    sudoku ??= Provider.of<SudokuState>(context);
-
     return Text([hours, minutes, seconds]
         .map((e) => e.toString().padLeft(2, '0'))
         .join(':'));

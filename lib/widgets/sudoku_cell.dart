@@ -20,7 +20,6 @@ class SudokuCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SudokuState sudoku = Provider.of(context);
-    Widget cellContent = Container();
     final CellState cs = sudoku.cellState(x, y);
     const TextStyle givenCellTextStyle =
         TextStyle(fontSize: 20.0, fontWeight: FontWeight.w300);
@@ -32,56 +31,43 @@ class SudokuCell extends StatelessWidget {
     TextStyle wrongCellTextStyle =
         defaultGuessTextStyle.copyWith(color: Colors.red);
 
-    if (cs.css == DisplayedState.empty) {
-      cellContent = _EmptyCell(
-        key: Key('cell $x $y'),
-        guessCallBack: (_, __, int guess) {
+    return _CellContainer(
+      boxBorder: boxBorder,
+      cellColor: sudoku.hasFocus(x, y) ? Colors.amber.shade50 : null,
+      child: Builder(builder: (context) {
+        if (cs.css == DisplayedState.empty) {
+          return _EmptyCell(
+            key: Key('cell $x $y'),
+            guessCallBack: (_, __, int guess) {
+              if (kDebugMode) {
+                print('Sudoku ${x + 1}:${y + 1} guess $guess');
+              }
+              sudoku.guessValue(guess, x, y);
+            },
+          );
+        } else if (cs.css == DisplayedState.given) {
+          return Text(
+            cs.num.toString(),
+            style: givenCellTextStyle,
+          );
+        } else {
           if (kDebugMode) {
-            print('Sudoku ${x + 1}:${y + 1} guess $guess');
+            assert(cs.css == DisplayedState.guessed);
           }
-          sudoku.guessValue(guess, x, y);
-        },
-      );
-    } else if (cs.css == DisplayedState.given) {
-      cellContent = Text(
-        cs.num.toString(),
-        style: givenCellTextStyle,
-      );
-    } else if (cs.css == DisplayedState.guessed) {
-      var style =
-          cs.shouldDisplayWrong ? wrongCellTextStyle : defaultGuessTextStyle;
-      cellContent = _GuessedCell(
-        key: Key('cell $x $y'),
-        handWrittingAllowed: sudoku.handWrittingAllowed,
-        onScratchedEnd: (_) => sudoku.removeGuess(x, y),
-        child: Text(
-          (cs.guess ?? cs.num).toString(),
-          style: style..copyWith(backgroundColor: Colors.transparent),
-        ),
-      );
-    }
-    return Container(
-      width: Constants.imageSize,
-      height: Constants.imageSize,
-      decoration: BoxDecoration(
-        color: sudoku.hasFocus(x, y) ? Colors.amber.shade50 : null,
-        border: boxBorder,
-        shape: BoxShape.rectangle,
-      ),
-      child: Center(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
-          transitionBuilder: (child, animation) {
-            return FadeTransition(
-              // turns: animation,
-              opacity: animation,
-              // scale: animation,
-              child: child,
-            );
-          },
-          child: cellContent,
-        ),
-      ),
+          var style = cs.shouldDisplayWrong
+              ? wrongCellTextStyle
+              : defaultGuessTextStyle;
+          return _GuessedCell(
+            key: Key('cell $x $y'),
+            handWrittingAllowed: sudoku.handWrittingAllowed,
+            onScratchedEnd: (_) => sudoku.removeGuess(x, y),
+            child: Text(
+              (cs.guess ?? cs.num).toString(),
+              style: style..copyWith(backgroundColor: Colors.transparent),
+            ),
+          );
+        }
+      }),
     );
   }
 }
@@ -135,6 +121,46 @@ class _EmptyCell extends StatelessWidget {
       context,
       waitBeforeDetection: const Duration(seconds: 1),
       guessCallBack: guessCallBack,
+    );
+  }
+}
+
+class _CellContainer extends StatelessWidget {
+  final Widget child;
+  final BoxBorder? boxBorder;
+  final Color? cellColor;
+
+  const _CellContainer({
+    Key? key,
+    required this.child,
+    this.boxBorder,
+    this.cellColor,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: Constants.imageSize,
+      height: Constants.imageSize,
+      decoration: BoxDecoration(
+        color: cellColor,
+        border: boxBorder,
+        shape: BoxShape.rectangle,
+      ),
+      child: Center(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              // turns: animation,
+              opacity: animation,
+              // scale: animation,
+              child: child,
+            );
+          },
+          child: child,
+        ),
+      ),
     );
   }
 }

@@ -19,6 +19,7 @@ class WebViewTFLite extends StatefulWidget {
 class _WebViewTFLiteState extends State<WebViewTFLite> {
   Widget? wv;
   final AsyncMemoizer _memoizer = AsyncMemoizer();
+
   Widget getWebView(Recognizer rec) {
     // Enable virtual display.
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
